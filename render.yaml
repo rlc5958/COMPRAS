@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: asistente-compras02
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python app.py
+    autoDeploy: false
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: DB_HOST
+        sync: false
+      - key: DB_NAME
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DEMO_AUTH_USER
+        sync: false
+      - key: DEMO_AUTH_PASSWORD
+        sync: false

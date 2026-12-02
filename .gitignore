@@ -1,0 +1,12 @@
+.env
+.env.*
+*.pem
+*.key
+__pycache__/
+*.py[cod]
+.venv/
+*.log
+*.sqlite3-wal
+*.sqlite3-shm
+*.sqlite3-journal
+COMPRAS02_*.zip

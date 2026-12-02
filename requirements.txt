@@ -1,0 +1,13 @@
+# Versiones directas del entorno con el que se verificó el candidato.
+chromadb==1.5.9
+google-genai==2.34.0
+gradio==6.32.0
+jsonschema==4.26.0
+mcp==2.3.0
+openai==2.54.0
+psycopg[binary]==3.3.9
+pydantic==2.14.4
+pypdf==6.21.4
+python-docx==1.2.0
+sqlalchemy==2.1.9
+tiktoken==0.14.0

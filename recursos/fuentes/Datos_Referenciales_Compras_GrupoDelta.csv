@@ -1,0 +1,4 @@
+codigo_usuario,centro_costo,area,limite_autorizado
+DEMO01,CC10,Ventas,2500
+DEMO02,CC20,Operaciones,5000
+DEMO03,CC30,Administración,1800

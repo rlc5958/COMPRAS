@@ -1,0 +1,19 @@
+{
+  "version_manifest": 2,
+  "caso_id": "COMPRAS02",
+  "modelo_embeddings": "gemini-embedding-001",
+  "dimension_embeddings": 768,
+  "normalizacion": "L2",
+  "tokenizador": "cl100k_base",
+  "chunk_size": 100,
+  "chunk_overlap": 20,
+  "pdf_sha256": {
+    "Caso02_D01_Politica_Compras_Internas.pdf": "aa0824526c57d88e1bf892944bf91582cdf916fff38708b8a84a259a04a1b765",
+    "Caso02_D02_Procedimiento_Solicitudes_Aprobaciones.pdf": "2a269801a35d48be86306f376794c55adf9fe624862ea671fc1a15a0f8abadf6",
+    "Caso02_D03_Guia_Documentacion_Compras.pdf": "ffde810f90e4fdcaf3abc44cc696b95fd863eb347fe4b48401575ac6c7f3fd82"
+  },
+  "coleccion": "caso_compras02",
+  "fragmentos": 43,
+  "version_chroma": "1.5.9",
+  "firma": "e4d277b6e22b32cfc96e252a6fa24f15c1f622d962f3076eb78c998c2c39aa7d"
+}

@@ -1,0 +1,13 @@
+{
+  "caso_id": "COMPRAS02",
+  "origen_configuracion": "R2_CONSTRUCTOR_DEL_NOTEBOOK",
+  "formato_entrada": "INTERMEDIO",
+  "intermedio_sha256": "6ef5b53cf9d384595d90b62bbbba53af94da6edfd785bac5c08d526ff4cf8787",
+  "configuracion_sha256": "16ae4feb06165141bdd292ac6c4ed384f7b84fae8d0774c1955936c98d80eb48",
+  "fuentes_zip_sha256": "af2a5245487f889b65483b97ba66835e2cb6a0be8f457367119acc8c948894a7",
+  "indice_manifest_sha256": "1f85db18d71effab1bde244d217e777d5c7ac3a18129bd1996884a45fb1782e9",
+  "nucleo_motor_sha256": "45f0e751d8fbde46a0468bb69f2c863bcb2dfad7840085605fa88098a51b05f4",
+  "doc03_oficial_estado": "PASO_DECLARADO",
+  "doc03_via_B_revision_humana_declarada": false,
+  "certificacion_integral": false
+}

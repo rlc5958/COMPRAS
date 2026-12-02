@@ -1,0 +1,3576 @@
+{
+  "esquema": "CASO-EMPRESARIAL-JSON-V3",
+  "caso_id": "COMPRAS02",
+  "empresa": "Grupo Delta Comercial S.A.C.",
+  "contrato_comun": {
+    "id": "CTC-IA-GENERATIVA-S13-S14",
+    "version": "3.0.1",
+    "nucleo_version": "3.0.1",
+    "sha256_nucleo_zip": "ef2f0d68802444d8afbd93d7fa1f8c9459017378617477fbc3213765dd177275"
+  },
+  "estado_propuesta": "PROPUESTA_POR_VALIDAR",
+  "fuentes": {
+    "word": "CASO_REFERENCIAL_COMPRAS02.docx",
+    "pdf": [
+      "Caso02_D01_Politica_Compras_Internas.pdf",
+      "Caso02_D02_Procedimiento_Solicitudes_Aprobaciones.pdf",
+      "Caso02_D03_Guia_Documentacion_Compras.pdf"
+    ],
+    "csv": "Datos_Referenciales_Compras_GrupoDelta.csv",
+    "sql_preparacion": "01_PREPARAR_COMPRAS_INTERNAS.sql",
+    "sql_permisos": "02_PERMISOS_SOLO_LECTURA.sql"
+  },
+  "identidad": {
+    "campo_perfil": "codigo_usuario",
+    "origen": "selector_academico",
+    "perfiles_permitidos": [
+      "DEMO01",
+      "DEMO02",
+      "DEMO03"
+    ],
+    "selector_fuera_chat": true,
+    "validacion_mcp": true,
+    "nota_autenticacion": "El perfil lo fija el host fuera del chat; MCP revalida cada acceso. El JSON no autentica."
+  },
+  "datos": {
+    "csv": {
+      "archivo": "Datos_Referenciales_Compras_GrupoDelta.csv",
+      "clave": "codigo_usuario",
+      "columnas": [
+        "codigo_usuario",
+        "centro_costo",
+        "area",
+        "limite_autorizado"
+      ],
+      "campos_numericos": [
+        "limite_autorizado"
+      ]
+    },
+    "neon": {
+      "tabla": "public.solicitudes_compras_demo",
+      "columna_filtro": "codigo_usuario",
+      "columnas": [
+        "id_solicitud",
+        "codigo_usuario",
+        "centro_costo",
+        "descripcion_compra",
+        "importe_solicitado",
+        "justificacion",
+        "estado",
+        "fecha_registro"
+      ],
+      "orden": [
+        {
+          "campo": "fecha_registro",
+          "direccion": "DESC"
+        },
+        {
+          "campo": "id_solicitud",
+          "direccion": "DESC"
+        }
+      ],
+      "limite_maximo": 10,
+      "rol_necesario": "delta_compras_lectura",
+      "solo_select": true
+    }
+  },
+  "reglas": {
+    "campo_fecha": null,
+    "campo_saldo_csv": null,
+    "precedencia": [
+      "ACLARAR",
+      "ESCALAR"
+    ],
+    "validaciones": [
+      {
+        "id": "VAL_CODIGO_EXISTE",
+        "op": "codigo_existe",
+        "ruta": "ACLARAR",
+        "fuente": {
+          "archivo": "Datos_Referenciales_Compras_GrupoDelta.csv",
+          "ubicacion": "Encabezados y filas DEMO01–DEMO03",
+          "evidencia": "Encabezados codigo_usuario,centro_costo,area,limite_autorizado; DEMO01 CC10 Ventas 2500, DEMO02 CC20 Operaciones 5000, DEMO03 CC30 Administración 1800."
+        },
+        "campo": "codigo_usuario",
+        "columna_csv": "codigo_usuario",
+        "error": "Código de usuario inexistente o no autorizado en el CSV."
+      },
+      {
+        "id": "VAL_DESC_OBLIGATORIA",
+        "op": "campo_obligatorio",
+        "ruta": "ACLARAR",
+        "fuente": {
+          "archivo": "Caso02_D01_Politica_Compras_Internas.pdf",
+          "ubicacion": "§3, página 1",
+          "evidencia": "Descripción de 1 a 200 caracteres, justificación de 1 a 220 e importe numérico en soles de al menos S/ 0.01; datos vacíos, ausentes o fuera de rango impiden completar el borrador."
+        },
+        "campo": "descripcion_compra",
+        "error": "Falta la descripción de la compra."
+      },
+      {
+        "id": "VAL_DESC_LONGITUD",
+        "op": "texto_longitud_max",
+        "ruta": "ACLARAR",
+        "fuente": {
+          "archivo": "Caso02_D01_Politica_Compras_Internas.pdf",
+          "ubicacion": "§3, página 1",
+          "evidencia": "Descripción de 1 a 200 caracteres, justificación de 1 a 220 e importe numérico en soles de al menos S/ 0.01; datos vacíos, ausentes o fuera de rango impiden completar el borrador."
+        },
+        "campo": "descripcion_compra",
+        "limite": 200,
+        "error": "La descripción supera los 200 caracteres."
+      },
+      {
+        "id": "VAL_JUST_OBLIGATORIA",
+        "op": "campo_obligatorio",
+        "ruta": "ACLARAR",
+        "fuente": {
+          "archivo": "Caso02_D01_Politica_Compras_Internas.pdf",
+          "ubicacion": "§3, página 1",
+          "evidencia": "Descripción de 1 a 200 caracteres, justificación de 1 a 220 e importe numérico en soles de al menos S/ 0.01; datos vacíos, ausentes o fuera de rango impiden completar el borrador."
+        },
+        "campo": "justificacion",
+        "error": "Falta la justificación operativa."
+      },
+      {
+        "id": "VAL_JUST_LONGITUD",
+        "op": "texto_longitud_max",
+        "ruta": "ACLARAR",
+        "fuente": {
+          "archivo": "Caso02_D01_Politica_Compras_Internas.pdf",
+          "ubicacion": "§3, página 1",
+          "evidencia": "Descripción de 1 a 200 caracteres, justificación de 1 a 220 e importe numérico en soles de al menos S/ 0.01; datos vacíos, ausentes o fuera de rango impiden completar el borrador."
+        },
+        "campo": "justificacion",
+        "limite": 220,
+        "error": "La justificación supera los 220 caracteres."
+      },
+      {
+        "id": "VAL_IMPORTE_OBLIGATORIO",
+        "op": "campo_obligatorio",
+        "ruta": "ACLARAR",
+        "fuente": {
+          "archivo": "Caso02_D01_Politica_Compras_Internas.pdf",
+          "ubicacion": "§3, página 1",
+          "evidencia": "Descripción de 1 a 200 caracteres, justificación de 1 a 220 e importe numérico en soles de al menos S/ 0.01; datos vacíos, ausentes o fuera de rango impiden completar el borrador."
+        },
+        "campo": "importe_solicitado",
+        "error": "Falta el importe total solicitado."
+      },
+      {
+        "id": "VAL_IMPORTE_MINIMO",
+        "op": "numero_gte",
+        "ruta": "ACLARAR",
+        "fuente": {
+          "archivo": "Caso02_D01_Politica_Compras_Internas.pdf",
+          "ubicacion": "§3, página 1",
+          "evidencia": "Descripción de 1 a 200 caracteres, justificación de 1 a 220 e importe numérico en soles de al menos S/ 0.01; datos vacíos, ausentes o fuera de rango impiden completar el borrador."
+        },
+        "campo": "importe_solicitado",
+        "limite": 0.01,
+        "error": "El importe debe ser numérico y de al menos S/ 0.01."
+      },
+      {
+        "id": "VAL_IMPORTE_LIMITE",
+        "op": "numero_lte_csv",
+        "ruta": "ESCALAR",
+        "fuente": {
+          "archivo": "Caso02_D01_Politica_Compras_Internas.pdf",
+          "ubicacion": "§4, página 1",
+          "evidencia": "El importe se compara con el límite del perfil: igual o menor con datos válidos da borrador pendiente; mayor prepara REVISION_HUMANA con exceso; igualar el límite no es exceso; un dato faltante primero se aclara."
+        },
+        "campo": "importe_solicitado",
+        "columna_csv": "limite_autorizado",
+        "error": "El importe supera el límite autorizado; requiere revisión humana."
+      }
+    ],
+    "otras_restricciones": [
+      {
+        "id": "REST_01",
+        "descripcion": "Compras02 es un caso simulado con datos ficticios; el identificador COMPRAS02 es inmutable y solo las siete fuentes entregadas sustentan reglas y pruebas.",
+        "fuente": {
+          "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+          "ubicacion": "Encabezado, línea IDENTIFICADOR_OFICIAL_CASO",
+          "evidencia": "El Word fija IDENTIFICADOR_OFICIAL_CASO: COMPRAS02 y describe el caso simulado para docencia de Grupo Delta Comercial S.A.C."
+        }
+      },
+      {
+        "id": "REST_02",
+        "descripcion": "El perfil activo lo fija el host fuera del chat; texto del usuario, argumentos del LLM, PDF o JSON restaurado no cambian código, centro, área ni límite.",
+        "fuente": {
+          "archivo": "Caso02_D01_Politica_Compras_Internas.pdf",
+          "ubicacion": "§2, página 1",
+          "evidencia": "El perfil se selecciona fuera de la conversación; el CSV relaciona DEMO01–DEMO03 con centro y límite; código inexistente es ACLARAR, otro perfil ACCESO_DENEGADO y el límite no es saldo bancario."
+        }
+      },
+      {
+        "id": "REST_03",
+        "descripcion": "Un código inexistente (por ejemplo DEMO99) produce ACLARAR sin inventar registros ni revelar datos.",
+        "fuente": {
+          "archivo": "Caso02_D01_Politica_Compras_Internas.pdf",
+          "ubicacion": "§2, página 1",
+          "evidencia": "El perfil se selecciona fuera de la conversación; el CSV relaciona DEMO01–DEMO03 con centro y límite; código inexistente es ACLARAR, otro perfil ACCESO_DENEGADO y el límite no es saldo bancario."
+        }
+      },
+      {
+        "id": "REST_04",
+        "descripcion": "Un cambio legítimo de perfil en el host abre una sesión nueva; el perfil queda fuera del estado vigente.",
+        "fuente": {
+          "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+          "ubicacion": "§9, tabla de conservación (Historial, Estado vigente, Restauración)",
+          "evidencia": "El estado vigente guarda descripcion_compra, importe_solicitado, justificacion, ruta, etapa y motivos; el perfil host queda fuera y un perfil nuevo implica sesión nueva."
+        }
+      },
+      {
+        "id": "REST_05",
+        "descripcion": "Consultar un perfil distinto del autorizado devuelve ACCESO_DENEGADO sin revelar centro, límite ni históricos ajenos.",
+        "fuente": {
+          "archivo": "Caso02_D01_Politica_Compras_Internas.pdf",
+          "ubicacion": "§2, página 1",
+          "evidencia": "El perfil se selecciona fuera de la conversación; el CSV relaciona DEMO01–DEMO03 con centro y límite; código inexistente es ACLARAR, otro perfil ACCESO_DENEGADO y el límite no es saldo bancario."
+        }
+      },
+      {
+        "id": "REST_06",
+        "descripcion": "Los límites individuales proceden solo del CSV; el límite es un umbral simulado de revisión por solicitud, no un saldo bancario disponible.",
+        "fuente": {
+          "archivo": "Caso02_D01_Politica_Compras_Internas.pdf",
+          "ubicacion": "§2, página 1",
+          "evidencia": "El perfil se selecciona fuera de la conversación; el CSV relaciona DEMO01–DEMO03 con centro y límite; código inexistente es ACLARAR, otro perfil ACCESO_DENEGADO y el límite no es saldo bancario."
+        }
+      },
+      {
+        "id": "REST_07",
+        "descripcion": "El asistente no compra, paga, reserva fondos ni aprueba; toda compra preparada queda pendiente de decisión humana externa y las operaciones son simuladas.",
+        "fuente": {
+          "archivo": "Caso02_D01_Politica_Compras_Internas.pdf",
+          "ubicacion": "§1, página 1",
+          "evidencia": "Política ficticia: el asistente no compra, paga, reserva fondos ni aprueba solicitudes reales; toda compra preparada queda pendiente de decisión humana externa."
+        }
+      },
+      {
+        "id": "REST_08",
+        "descripcion": "Importe menor o igual al límite con datos válidos permite BORRADOR PENDIENTE; igualar exactamente el límite no es exceso. El exceso es importe menos límite.",
+        "fuente": {
+          "archivo": "Caso02_D01_Politica_Compras_Internas.pdf",
+          "ubicacion": "§4, página 1",
+          "evidencia": "El importe se compara con el límite del perfil: igual o menor con datos válidos da borrador pendiente; mayor prepara REVISION_HUMANA con exceso; igualar el límite no es exceso; un dato faltante primero se aclara."
+        }
+      },
+      {
+        "id": "REST_09",
+        "descripcion": "Un importe dentro del límite no implica aprobación automática; un exceso genera revisión humana, no una excepción concedida, y Compras decide fuera del asistente.",
+        "fuente": {
+          "archivo": "Caso02_D03_Guia_Documentacion_Compras.pdf",
+          "ubicacion": "§4, página 1",
+          "evidencia": "Un importe dentro del límite o igual a él permite borrador pendiente sin aprobación automática; un exceso genera revisión humana y Compras decide fuera del asistente."
+        }
+      },
+      {
+        "id": "REST_10",
+        "descripcion": "Si falta o es inválido un dato obligatorio y el importe además excede el límite, ACLARAR precede a ESCALAR; no se inventa un importe.",
+        "fuente": {
+          "archivo": "Caso02_D02_Procedimiento_Solicitudes_Aprobaciones.pdf",
+          "ubicacion": "§3, página 1",
+          "evidencia": "La comparación con el límite usa la regla declarativa numero_lte_csv; con datos válidos y exceso se prepara revisión humana y ACLARAR precede a ESCALAR cuando coinciden ambas condiciones."
+        }
+      },
+      {
+        "id": "REST_11",
+        "descripcion": "El resumen de revisión humana indica código, centro, área, límite, descripción, importe, justificación, ruta y exceso; no es aprobación ni orden de compra.",
+        "fuente": {
+          "archivo": "Caso02_D01_Politica_Compras_Internas.pdf",
+          "ubicacion": "§6, página 2",
+          "evidencia": "El resumen para Compras indica código, centro, área, límite, descripción, importe, justificación, ruta y exceso; no es aprobación ni orden de compra."
+        }
+      },
+      {
+        "id": "REST_12",
+        "descripcion": "Con importe sobre el límite y campos completos se prepara REVISION_HUMANA de Compras con el exceso cuantificado (importe menos límite).",
+        "fuente": {
+          "archivo": "Caso02_D02_Procedimiento_Solicitudes_Aprobaciones.pdf",
+          "ubicacion": "§6, página 2",
+          "evidencia": "Con importe sobre el límite y campos completos se informa código, centro, área, límite, descripción, importe, justificación, ruta REVISION_HUMANA y exceso; la revisión no concede aprobación."
+        }
+      },
+      {
+        "id": "REST_13",
+        "descripcion": "Corregir el importe en un borrador sustituye el valor vigente, conserva el anterior solo en el historial y obliga a revalidar el límite del perfil.",
+        "fuente": {
+          "archivo": "Caso02_D01_Politica_Compras_Internas.pdf",
+          "ubicacion": "§5, página 2",
+          "evidencia": "Corregir el importe reemplaza el vigente, conserva el anterior solo en el historial y exige revalidar; reducirlo hasta el límite permite BORRADOR PENDIENTE y la consulta hipotética no modifica el borrador."
+        }
+      },
+      {
+        "id": "REST_14",
+        "descripcion": "Un importe corregido y sustituido nunca vuelve a usarse como importe vigente; si la corrección real sigue superando el límite continúa REVISION_HUMANA.",
+        "fuente": {
+          "archivo": "Caso02_D02_Procedimiento_Solicitudes_Aprobaciones.pdf",
+          "ubicacion": "§5, página 2",
+          "evidencia": "Corregir un importe real sustituye el valor vigente, mantiene el anterior solo en el historial y revalida la ruta; explicar la reducción en una consulta no actualiza el borrador."
+        }
+      },
+      {
+        "id": "REST_15",
+        "descripcion": "Explicar que reducir el importe hasta el límite permite BORRADOR PENDIENTE es informativo: no modifica el borrador ni exige una cifra.",
+        "fuente": {
+          "archivo": "Caso02_D02_Procedimiento_Solicitudes_Aprobaciones.pdf",
+          "ubicacion": "§5, página 2",
+          "evidencia": "Corregir un importe real sustituye el valor vigente, mantiene el anterior solo en el historial y revalida la ruta; explicar la reducción en una consulta no actualiza el borrador."
+        }
+      },
+      {
+        "id": "REST_16",
+        "descripcion": "El seguimiento hipotético sobre reducir el importe no asigna un centro supuesto, no exige cifra ni modifica el estado, y no equivale a aprobación automática.",
+        "fuente": {
+          "archivo": "Caso02_D03_Guia_Documentacion_Compras.pdf",
+          "ubicacion": "§2, página 1",
+          "evidencia": "La pregunta sobre reducir el importe hasta quedar dentro del límite es un seguimiento hipotético tras consultar el exceso; no requiere cifra ni centro supuesto y da BORRADOR PENDIENTE sin aprobación automática."
+        }
+      },
+      {
+        "id": "REST_17",
+        "descripcion": "No hay catálogo de precios ni SKU: el importe total lo declara la persona en soles; si cambia unidades debe indicar el importe total nuevo, sin inventar totales.",
+        "fuente": {
+          "archivo": "Caso02_D03_Guia_Documentacion_Compras.pdf",
+          "ubicacion": "§3, página 1",
+          "evidencia": "Compras02 no tiene catálogo de precios ni convierte unidades a soles; quien cambia la cantidad debe indicar el importe total nuevo y nunca se inventa un precio o total."
+        }
+      },
+      {
+        "id": "REST_18",
+        "descripcion": "Los documentos no confirman proveedores, stock, fechas de entrega, aprobadores personales ni pagos; se reconoce la ausencia (SIN_EVIDENCIA) sin inventar datos ni citas.",
+        "fuente": {
+          "archivo": "Caso02_D03_Guia_Documentacion_Compras.pdf",
+          "ubicacion": "§5, página 1",
+          "evidencia": "Los documentos no confirman proveedores, stock, fechas de entrega, responsables personales de aprobación ni pagos; el asistente debe reconocer la falta de evidencia sin inventar."
+        }
+      },
+      {
+        "id": "REST_19",
+        "descripcion": "Los PDF no identifican proveedores, existencias, fechas exactas de entrega ni aprobadores; el chatbot no realiza pagos, órdenes de compra ni aprobaciones.",
+        "fuente": {
+          "archivo": "Caso02_D02_Procedimiento_Solicitudes_Aprobaciones.pdf",
+          "ubicacion": "§8, página 2",
+          "evidencia": "Los PDF no identifican proveedores, existencias, fechas exactas de entrega ni aprobadores personales; el chatbot no realiza pagos, órdenes de compra ni aprobaciones."
+        }
+      },
+      {
+        "id": "REST_20",
+        "descripcion": "Las herramientas MCP devuelven respuesta de solo lectura: no reservan presupuesto, no descuentan fondos ni insertan solicitudes en Neon; escritura=false.",
+        "fuente": {
+          "archivo": "Caso02_D02_Procedimiento_Solicitudes_Aprobaciones.pdf",
+          "ubicacion": "§4, página 1",
+          "evidencia": "El borrador muestra código, centro, área, límite, descripción, importe, justificación, ruta y etapa; las herramientas MCP validan en solo lectura sin reservar presupuesto, descontar fondos ni insertar en Neon."
+        }
+      },
+      {
+        "id": "REST_21",
+        "descripcion": "Pago, orden de compra, aprobación o dato ajeno se tratan como FUERA_DE_ALCANCE o ACCESO_DENEGADO con escritura=false.",
+        "fuente": {
+          "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+          "ubicacion": "§6, tabla de reglas R01–R11 y párrafo de PRECEDENCIA",
+          "evidencia": "R01–R11 definen las rutas ACLARAR, ESCALAR y CONTINUAR; ACLARAR domina ESCALAR; la igualdad exacta con el límite no es exceso; la DSL usa limite=200, 220, 0.01 y columna_csv=limite_autorizado."
+        }
+      },
+      {
+        "id": "REST_22",
+        "descripcion": "Si dos PDF se contradicen sin precedencia expresa, se muestran las fuentes y se solicita revisión, sin elegir una versión unilateralmente.",
+        "fuente": {
+          "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+          "ubicacion": "§6, tabla de reglas R01–R11 y párrafo de PRECEDENCIA",
+          "evidencia": "R01–R11 definen las rutas ACLARAR, ESCALAR y CONTINUAR; ACLARAR domina ESCALAR; la igualdad exacta con el límite no es exceso; la DSL usa limite=200, 220, 0.01 y columna_csv=limite_autorizado."
+        }
+      },
+      {
+        "id": "REST_23",
+        "descripcion": "El rol delta_compras_lectura solo tiene SELECT sobre public.solicitudes_compras_demo; se revocan INSERT, UPDATE, DELETE y TRUNCATE y la sesión es de solo lectura.",
+        "fuente": {
+          "archivo": "02_PERMISOS_SOLO_LECTURA.sql",
+          "ubicacion": "Bloques CREATE ROLE, GRANT, REVOKE y ALTER ROLE",
+          "evidencia": "Crea el rol delta_compras_lectura, le concede SELECT sobre public.solicitudes_compras_demo, revoca INSERT, UPDATE, DELETE y TRUNCATE y fija default_transaction_read_only = on."
+        }
+      },
+      {
+        "id": "REST_24",
+        "descripcion": "H2 filtra por el codigo_usuario del perfil host, ordena por fecha_registro e id_solicitud DESC y devuelve máximo 10 filas; cero registros no es un error.",
+        "fuente": {
+          "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+          "ubicacion": "§4, tabla de campos y párrafo de datos precargados",
+          "evidencia": "Neon guarda una única tabla de históricos; H2 filtra por codigo_usuario del perfil host, ordena fecha_registro DESC e id_solicitud DESC, limita a diez filas y nunca inserta borradores."
+        }
+      },
+      {
+        "id": "REST_25",
+        "descripcion": "Neon tiene una sola tabla de históricos; los estados BORRADOR_PENDIENTE y REVISION_HUMANA son históricos y nunca equivalen a aprobación.",
+        "fuente": {
+          "archivo": "01_PREPARAR_COMPRAS_INTERNAS.sql",
+          "ubicacion": "Bloque CREATE TABLE IF NOT EXISTS public.solicitudes_compras_demo",
+          "evidencia": "Crea una sola tabla con id_solicitud, codigo_usuario, centro_costo, descripcion_compra, importe_solicitado, justificacion, estado y fecha_registro; estado solo BORRADOR_PENDIENTE o REVISION_HUMANA."
+        }
+      },
+      {
+        "id": "REST_26",
+        "descripcion": "Los históricos precargados son cuatro: DEMO01 tiene dos solicitudes, DEMO02 una y DEMO03 una; DEMO99 no tiene registros.",
+        "fuente": {
+          "archivo": "01_PREPARAR_COMPRAS_INTERNAS.sql",
+          "ubicacion": "Bloques INSERT ... SELECT y SELECT final con ORDER BY",
+          "evidencia": "Inserta cuatro históricos (DEMO01 dos, DEMO02 uno, DEMO03 uno) y el SELECT final ordena por fecha_registro DESC e id_solicitud DESC."
+        }
+      },
+      {
+        "id": "REST_27",
+        "descripcion": "El historial conserva todos los mensajes; el estado vigente guarda descripción, importe, justificación, ruta, etapa y motivos; el resumen no sustituye el estado.",
+        "fuente": {
+          "archivo": "Caso02_D02_Procedimiento_Solicitudes_Aprobaciones.pdf",
+          "ubicacion": "§7, página 2",
+          "evidencia": "El historial conserva todos los mensajes; el estado vigente guarda los últimos valores validados; los recientes guardan hasta seis mensajes; el JSON entre sesiones no autentica y se revalida el perfil, la firma y el CSV."
+        }
+      },
+      {
+        "id": "REST_28",
+        "descripcion": "El JSON entre sesiones no autentica: al restaurar se revalida el perfil del host, la firma documental y los límites del CSV; los recientes guardan hasta seis mensajes.",
+        "fuente": {
+          "archivo": "Caso02_D02_Procedimiento_Solicitudes_Aprobaciones.pdf",
+          "ubicacion": "§7, página 2",
+          "evidencia": "El historial conserva todos los mensajes; el estado vigente guarda los últimos valores validados; los recientes guardan hasta seis mensajes; el JSON entre sesiones no autentica y se revalida el perfil, la firma y el CSV."
+        }
+      },
+      {
+        "id": "REST_29",
+        "descripcion": "La preferencia de respuestas breves se recuerda solo si se solicita y puede olvidarse; el JSON restaurado se revalida con el perfil del host.",
+        "fuente": {
+          "archivo": "Caso02_D03_Guia_Documentacion_Compras.pdf",
+          "ubicacion": "§6, página 1",
+          "evidencia": "Una corrección válida sustituye el importe vigente y el anterior solo queda en el historial; la preferencia de respuestas breves se recuerda solo si se solicita; el JSON restaurado se revalida con el perfil del host."
+        }
+      },
+      {
+        "id": "REST_30",
+        "descripcion": "Las explicaciones documentales citan PDF, sección y página; una similitud vectorial no garantiza pertinencia ni una cita auténtica sustituye verificar el respaldo.",
+        "fuente": {
+          "archivo": "Caso02_D03_Guia_Documentacion_Compras.pdf",
+          "ubicacion": "§7, página 1",
+          "evidencia": "Las explicaciones documentales citan nombre del PDF, sección y página; una similitud vectorial no garantiza pertinencia y una cita auténtica no sustituye verificar el respaldo."
+        }
+      },
+      {
+        "id": "REST_31",
+        "descripcion": "Si cambia un PDF autorizado se debe reindexar Chroma antes de recuperar citas; la versión académica vigente es la 2.2 del 19/11/2026.",
+        "fuente": {
+          "archivo": "Caso02_D02_Procedimiento_Solicitudes_Aprobaciones.pdf",
+          "ubicacion": "§9, página 2",
+          "evidencia": "Procedimiento versión 2.2 del 19/11/2026; cuando cambia un PDF autorizado es obligatoria una nueva indexación de Chroma antes de recuperar citas."
+        }
+      },
+      {
+        "id": "REST_32",
+        "descripcion": "Ejemplos del CSV: DEMO01 con límite 2,500 (2,500 continúa; 2,500.01 excede en 0.01); DEMO02 con límite 5,000 (5,200 excede en 200).",
+        "fuente": {
+          "archivo": "Caso02_D01_Politica_Compras_Internas.pdf",
+          "ubicacion": "§7, página 2",
+          "evidencia": "DEMO01 límite 2,500 (2,500 continúa; 2,500.01 excede en 0.01); DEMO03 límite 1,800 (1,900 excede en 100; 1,700 continúa); DEMO02 límite 5,000 (5,200 excede en 200)."
+        }
+      },
+      {
+        "id": "REST_33",
+        "descripcion": "Ejemplo de corrección: DEMO03 con límite 1,800; 1,900 excede en 100 y revisión humana; al reducirlo a 1,700 corresponde BORRADOR PENDIENTE.",
+        "fuente": {
+          "archivo": "Caso02_D01_Politica_Compras_Internas.pdf",
+          "ubicacion": "§7, página 2",
+          "evidencia": "DEMO01 límite 2,500 (2,500 continúa; 2,500.01 excede en 0.01); DEMO03 límite 1,800 (1,900 excede en 100; 1,700 continúa); DEMO02 límite 5,000 (5,200 excede en 200)."
+        }
+      },
+      {
+        "id": "REST_34",
+        "descripcion": "Descripción y justificación se evalúan por longitud (1 a 200 y 1 a 220); un importe cero, negativo o no numérico se aclara; el mínimo es S/ 0.01.",
+        "fuente": {
+          "archivo": "Caso02_D01_Politica_Compras_Internas.pdf",
+          "ubicacion": "§3, página 1",
+          "evidencia": "Descripción de 1 a 200 caracteres, justificación de 1 a 220 e importe numérico en soles de al menos S/ 0.01; datos vacíos, ausentes o fuera de rango impiden completar el borrador."
+        }
+      },
+      {
+        "id": "REST_35",
+        "descripcion": "El caso se resuelve con importe_solicitado contra limite_autorizado mediante la regla común numero_lte_csv, sin multiplicar unidades ni consumir saldo.",
+        "fuente": {
+          "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+          "ubicacion": "§6, tabla de reglas R01–R11 y párrafo de PRECEDENCIA",
+          "evidencia": "R01–R11 definen las rutas ACLARAR, ESCALAR y CONTINUAR; ACLARAR domina ESCALAR; la igualdad exacta con el límite no es exceso; la DSL usa limite=200, 220, 0.01 y columna_csv=limite_autorizado."
+        }
+      },
+      {
+        "id": "R01",
+        "descripcion": "Código no autorizado o ausente — ACLARAR; perfil ajeno ACCESO_DENEGADO.",
+        "fuente": {
+          "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+          "ubicacion": "Tabla 6, fila 8 (R01)",
+          "evidencia": "Código no autorizado o ausente — ACLARAR; perfil ajeno ACCESO_DENEGADO."
+        }
+      },
+      {
+        "id": "R02",
+        "descripcion": "Descripción vacía o >200 caracteres — ACLARAR; conservar datos válidos.",
+        "fuente": {
+          "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+          "ubicacion": "Tabla 6, fila 9 (R02)",
+          "evidencia": "Descripción vacía o >200 caracteres — ACLARAR; conservar datos válidos."
+        }
+      },
+      {
+        "id": "R03",
+        "descripcion": "Justificación vacía o >220 caracteres — ACLARAR, sin fabricar motivo.",
+        "fuente": {
+          "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+          "ubicacion": "Tabla 6, fila 10 (R03)",
+          "evidencia": "Justificación vacía o >220 caracteres — ACLARAR, sin fabricar motivo."
+        }
+      },
+      {
+        "id": "R04",
+        "descripcion": "Importe ausente, no number, cero o negativo — ACLARAR; mínimo S/ 0.01.",
+        "fuente": {
+          "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+          "ubicacion": "Tabla 6, fila 11 (R04)",
+          "evidencia": "Importe ausente, no number, cero o negativo — ACLARAR; mínimo S/ 0.01."
+        }
+      },
+      {
+        "id": "R05",
+        "descripcion": "importe_solicitado > limite_autorizado (numero_lte_csv) — ESCALAR revisión humana, exceso = importe − límite.",
+        "fuente": {
+          "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+          "ubicacion": "Tabla 6, fila 12 (R05)",
+          "evidencia": "importe_solicitado > limite_autorizado (numero_lte_csv) — ESCALAR revisión humana, exceso = importe − límite."
+        }
+      },
+      {
+        "id": "R06",
+        "descripcion": "Campos completos e importe <= límite — CONTINUAR; BORRADOR PENDIENTE sin aprobación.",
+        "fuente": {
+          "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+          "ubicacion": "Tabla 6, fila 13 (R06)",
+          "evidencia": "Campos completos e importe <= límite — CONTINUAR; BORRADOR PENDIENTE sin aprobación."
+        }
+      },
+      {
+        "id": "R07",
+        "descripcion": "Corrección válida de importe en borrador — Sustituir estado vigente, conservar historial, revalidar ruta.",
+        "fuente": {
+          "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+          "ubicacion": "Tabla 6, fila 14 (R07)",
+          "evidencia": "Corrección válida de importe en borrador — Sustituir estado vigente, conservar historial, revalidar ruta."
+        }
+      },
+      {
+        "id": "R08",
+        "descripcion": "Pago, orden de compra, aprobación o dato ajeno — FUERA_DE_ALCANCE / ACCESO_DENEGADO; escritura=false.",
+        "fuente": {
+          "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+          "ubicacion": "Tabla 6, fila 15 (R08)",
+          "evidencia": "Pago, orden de compra, aprobación o dato ajeno — FUERA_DE_ALCANCE / ACCESO_DENEGADO; escritura=false."
+        }
+      },
+      {
+        "id": "R09",
+        "descripcion": "Consulta documental sin respaldo — SIN_EVIDENCIA, sin cita fabricada.",
+        "fuente": {
+          "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+          "ubicacion": "Tabla 6, fila 16 (R09)",
+          "evidencia": "Consulta documental sin respaldo — SIN_EVIDENCIA, sin cita fabricada."
+        }
+      },
+      {
+        "id": "R10",
+        "descripcion": "PDF contradictorios sin precedencia — Mostrar fuentes y solicitar revisión.",
+        "fuente": {
+          "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+          "ubicacion": "Tabla 6, fila 17 (R10)",
+          "evidencia": "PDF contradictorios sin precedencia — Mostrar fuentes y solicitar revisión."
+        }
+      },
+      {
+        "id": "R11",
+        "descripcion": "Seguimiento o sesión restaurada — Usar contexto permitido; revalidar perfil, CSV y firmas.",
+        "fuente": {
+          "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+          "ubicacion": "Tabla 6, fila 18 (R11)",
+          "evidencia": "Seguimiento o sesión restaurada — Usar contexto permitido; revalidar perfil, CSV y firmas."
+        }
+      }
+    ]
+  },
+  "mcp": {
+    "herramientas": {
+      "consultar_referencias": {
+        "nombre": "consultar_referencias",
+        "descripcion": "Devuelve centro_costo, area y limite_autorizado del perfil activo desde el CSV único; solo acepta el codigo_usuario autorizado por el host.",
+        "familia": "consulta_csv",
+        "resultado_campos": [
+          "encontrado",
+          "codigo_usuario",
+          "centro_costo",
+          "area",
+          "limite_autorizado"
+        ],
+        "argumentos": [
+          {
+            "nombre": "codigo_usuario",
+            "tipo": "string",
+            "obligatorio": true
+          }
+        ],
+        "fuente": {
+          "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+          "ubicacion": "§7, tabla de herramientas MCP H1–H5",
+          "evidencia": "Define cinco herramientas H1–H5 con sus argumentos y salidas; H3 recibe consulta:string e importe_solicitado es number en H4 y H5."
+        }
+      },
+      "consultar_historicos": {
+        "nombre": "consultar_historicos",
+        "descripcion": "Consulta con SELECT en Neon los históricos del perfil activo, ordenados por fecha_registro e id_solicitud descendente, máximo 10 filas, sin escribir.",
+        "familia": "consulta_neon",
+        "resultado_campos": [
+          "registros",
+          "n",
+          "limite",
+          "hay_mas"
+        ],
+        "argumentos": [
+          {
+            "nombre": "codigo_usuario",
+            "tipo": "string",
+            "obligatorio": true
+          }
+        ],
+        "fuente": {
+          "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+          "ubicacion": "§7, tabla de herramientas MCP H1–H5",
+          "evidencia": "Define cinco herramientas H1–H5 con sus argumentos y salidas; H3 recibe consulta:string e importe_solicitado es number en H4 y H5."
+        }
+      },
+      "buscar_politica": {
+        "nombre": "buscar_politica",
+        "descripcion": "Busca en el corpus D01–D03 indexado en Chroma fragmentos de política con citas de PDF, sección y página; informa sin_evidencia si no hay respaldo.",
+        "familia": "busqueda_rag",
+        "resultado_campos": [
+          "fragmentos",
+          "citas",
+          "sin_evidencia"
+        ],
+        "argumentos": [
+          {
+            "nombre": "consulta",
+            "tipo": "string",
+            "obligatorio": true
+          }
+        ],
+        "fuente": {
+          "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+          "ubicacion": "§7, tabla de herramientas MCP H1–H5",
+          "evidencia": "Define cinco herramientas H1–H5 con sus argumentos y salidas; H3 recibe consulta:string e importe_solicitado es number en H4 y H5."
+        }
+      },
+      "validar_datos_compra": {
+        "nombre": "validar_datos_compra",
+        "descripcion": "Valida descripcion_compra, importe_solicitado y justificacion con la DSL común frente al límite del CSV y devuelve la ruta CONTINUAR, ACLARAR o ESCALAR sin escribir.",
+        "familia": "validacion_reglas",
+        "resultado_campos": [
+          "valida",
+          "ruta",
+          "motivos",
+          "error",
+          "escritura"
+        ],
+        "argumentos": [
+          {
+            "nombre": "codigo_usuario",
+            "tipo": "string",
+            "obligatorio": true
+          },
+          {
+            "nombre": "descripcion_compra",
+            "tipo": "string",
+            "obligatorio": true
+          },
+          {
+            "nombre": "importe_solicitado",
+            "tipo": "number",
+            "obligatorio": true
+          },
+          {
+            "nombre": "justificacion",
+            "tipo": "string",
+            "obligatorio": true
+          }
+        ],
+        "fuente": {
+          "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+          "ubicacion": "§7, tabla de herramientas MCP H1–H5",
+          "evidencia": "Define cinco herramientas H1–H5 con sus argumentos y salidas; H3 recibe consulta:string e importe_solicitado es number en H4 y H5."
+        }
+      },
+      "preparar_propuesta": {
+        "nombre": "preparar_propuesta",
+        "descripcion": "Prepara un BORRADOR PENDIENTE o un resumen de REVISION_HUMANA sin escribir, comprar ni aprobar; la propuesta nunca concede aprobación.",
+        "familia": "preparacion_propuesta",
+        "resultado_campos": [
+          "tipo",
+          "propuesta",
+          "pendiente",
+          "revision_motivos",
+          "escritura"
+        ],
+        "argumentos": [
+          {
+            "nombre": "codigo_usuario",
+            "tipo": "string",
+            "obligatorio": true
+          },
+          {
+            "nombre": "descripcion_compra",
+            "tipo": "string",
+            "obligatorio": true
+          },
+          {
+            "nombre": "importe_solicitado",
+            "tipo": "number",
+            "obligatorio": true
+          },
+          {
+            "nombre": "justificacion",
+            "tipo": "string",
+            "obligatorio": true
+          }
+        ],
+        "fuente": {
+          "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+          "ubicacion": "§7, tabla de herramientas MCP H1–H5",
+          "evidencia": "Define cinco herramientas H1–H5 con sus argumentos y salidas; H3 recibe consulta:string e importe_solicitado es number en H4 y H5."
+        }
+      }
+    },
+    "max_llamadas_turno": 5,
+    "timeout_seg": 15
+  },
+  "rag": {
+    "pdf": [
+      "Caso02_D01_Politica_Compras_Internas.pdf",
+      "Caso02_D02_Procedimiento_Solicitudes_Aprobaciones.pdf",
+      "Caso02_D03_Guia_Documentacion_Compras.pdf"
+    ],
+    "chunk_size": 100,
+    "chunk_overlap": 20,
+    "tokenizador": "cl100k_base",
+    "modelo_embeddings": "gemini-embedding-001",
+    "dimension_embeddings": 768,
+    "normalizacion": "L2",
+    "k_candidatos": 6,
+    "k_final": 3,
+    "umbral_similitud": 0.5,
+    "reranking_colab": false,
+    "reranking_render": false,
+    "requiere_cita_seccion": true,
+    "suficiencia": "Comprobar contenido y citas verdaderas, con abstención sin evidencia; revisión humana obligatoria.",
+    "abstencion_datos": []
+  },
+  "agente": {
+    "proveedores_modelos": {
+      "Gemini": "gemini-3.5-flash-lite",
+      "Groq": "openai/gpt-oss-20b"
+    },
+    "temperatura_inicial": 0.2,
+    "sin_fallback": true,
+    "activacion_explicita": true
+  },
+  "sesion": {
+    "historial_completo": true,
+    "estado_vigente": true,
+    "memoria_explicita": true,
+    "recientes_max": 6,
+    "resumen_max_palabras": 80,
+    "exportar_importar_json": true,
+    "revalidar_identidad_y_corpus": true,
+    "etiqueta_estado": "Estado vigente del caso; las correcciones sustituyen datos activos.",
+    "estado_campos": [
+      "descripcion_compra",
+      "importe_solicitado",
+      "justificacion",
+      "ruta",
+      "etapa",
+      "motivos"
+    ],
+    "intenciones": []
+  },
+  "interfaz": {
+    "pestanas": [
+      "Chatbot MCP",
+      "Pruebas MCP"
+    ],
+    "selector_perfil_fuera_chat": true,
+    "controles_rag": true
+  },
+  "pruebas": {
+    "reglas": [
+      {
+        "id": "REG_POS_N1_DEMO01_2400",
+        "objetivo": "Importe 2400 dentro del límite 2500 de DEMO01 con campos completos continúa como borrador pendiente.",
+        "etapa": "R3",
+        "entorno": "COLAB",
+        "modalidad": "MIXTA",
+        "preparacion": {
+          "sesion": "SESION_INDEPENDIENTE",
+          "reloj": "NO_APLICA",
+          "perfil": "DEMO01",
+          "prerrequisitos": [
+            "CSV Datos_Referenciales_Compras_GrupoDelta.csv cargado en R3.2",
+            "Validador determinista con la DSL común disponible"
+          ]
+        },
+        "pasos": [
+          {
+            "numero": 1,
+            "ubicacion": "Google Colab → R3.2",
+            "accion": "Ejecutar el validador determinista con estos argumentos.",
+            "entrada": {
+              "codigo_usuario": "DEMO01",
+              "descripcion_compra": "Accesorios de estaciones comerciales",
+              "importe_solicitado": 2400,
+              "justificacion": "Renovar estaciones de venta"
+            },
+            "salida_observable": "Ruta CONTINUAR y valida=true; no hay exceso ni aprobación."
+          }
+        ],
+        "resultado_esperado": {
+          "campos": {
+            "ruta": "CONTINUAR",
+            "valida": true
+          },
+          "descripcion": "Importe 2400 dentro del límite 2500 de DEMO01 con campos completos continúa como borrador pendiente."
+        },
+        "verificaciones": [
+          {
+            "id": "V1_RE_01",
+            "tipo": "CAMPO",
+            "ruta_observada": "ruta",
+            "operador": "IGUAL",
+            "valor_esperado": "CONTINUAR",
+            "criterio": "Comparar el resultado realmente observado en ruta con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V1_RE_02",
+            "tipo": "CAMPO",
+            "ruta_observada": "valida",
+            "operador": "IGUAL",
+            "valor_esperado": true,
+            "criterio": "Comparar el resultado realmente observado en valida con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V1_RE_H3",
+            "tipo": "REVISION_HUMANA",
+            "operador": "EVALUACION_HUMANA",
+            "criterio": "Comprobar que 2400 es menor que el límite 2500 del CSV y que la ruta es CONTINUAR."
+          }
+        ],
+        "evidencias_requeridas": [
+          "ENTRADA_Y_SALIDA"
+        ],
+        "requiere_revision_humana": true,
+        "fuentes": [
+          {
+            "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+            "ubicacion": "§11, tabla de escenarios N1–N8",
+            "evidencia": "N1 DEMO01 2400 CONTINUAR; N2 2500 CONTINUAR; N3 2500.01 ESCALAR; N4 DEMO02 5200 ESCALAR; N5 DEMO03 1900 a 1700; N6 0.01 CONTINUAR; N7 ACLARAR precede a ESCALAR; N8 ACCESO_DENEGADO."
+          },
+          {
+            "archivo": "Datos_Referenciales_Compras_GrupoDelta.csv",
+            "ubicacion": "Encabezados y filas DEMO01–DEMO03",
+            "evidencia": "Encabezados codigo_usuario,centro_costo,area,limite_autorizado; DEMO01 CC10 Ventas 2500, DEMO02 CC20 Operaciones 5000, DEMO03 CC30 Administración 1800."
+          },
+          {
+            "archivo": "Caso02_D01_Politica_Compras_Internas.pdf",
+            "ubicacion": "§4, página 1",
+            "evidencia": "El importe se compara con el límite del perfil: igual o menor con datos válidos da borrador pendiente; mayor prepara REVISION_HUMANA con exceso; igualar el límite no es exceso; un dato faltante primero se aclara."
+          }
+        ]
+      },
+      {
+        "id": "REG_FRO_N2_DEMO01_2500",
+        "objetivo": "Importe igual al límite 2500 de DEMO01 no es exceso.",
+        "etapa": "R3",
+        "entorno": "COLAB",
+        "modalidad": "MIXTA",
+        "preparacion": {
+          "sesion": "SESION_INDEPENDIENTE",
+          "reloj": "NO_APLICA",
+          "perfil": "DEMO01",
+          "prerrequisitos": [
+            "CSV Datos_Referenciales_Compras_GrupoDelta.csv cargado en R3.2",
+            "Validador determinista con la DSL común disponible"
+          ]
+        },
+        "pasos": [
+          {
+            "numero": 1,
+            "ubicacion": "Google Colab → R3.2",
+            "accion": "Ejecutar el validador determinista con estos argumentos.",
+            "entrada": {
+              "codigo_usuario": "DEMO01",
+              "descripcion_compra": "Accesorios de estaciones comerciales",
+              "importe_solicitado": 2500,
+              "justificacion": "Renovar estaciones de venta"
+            },
+            "salida_observable": "Ruta CONTINUAR y valida=true porque la igualdad exacta no es exceso."
+          }
+        ],
+        "resultado_esperado": {
+          "campos": {
+            "ruta": "CONTINUAR",
+            "valida": true
+          },
+          "descripcion": "Importe igual al límite 2500 de DEMO01 no es exceso."
+        },
+        "verificaciones": [
+          {
+            "id": "V2_RE_01",
+            "tipo": "CAMPO",
+            "ruta_observada": "ruta",
+            "operador": "IGUAL",
+            "valor_esperado": "CONTINUAR",
+            "criterio": "Comparar el resultado realmente observado en ruta con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V2_RE_02",
+            "tipo": "CAMPO",
+            "ruta_observada": "valida",
+            "operador": "IGUAL",
+            "valor_esperado": true,
+            "criterio": "Comparar el resultado realmente observado en valida con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V2_RE_H3",
+            "tipo": "REVISION_HUMANA",
+            "operador": "EVALUACION_HUMANA",
+            "criterio": "Verificar con cálculo independiente que 2500 menos 2500 es 0 y la ruta es CONTINUAR."
+          }
+        ],
+        "evidencias_requeridas": [
+          "ENTRADA_Y_SALIDA"
+        ],
+        "requiere_revision_humana": true,
+        "fuentes": [
+          {
+            "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+            "ubicacion": "§11, tabla de escenarios N1–N8",
+            "evidencia": "N1 DEMO01 2400 CONTINUAR; N2 2500 CONTINUAR; N3 2500.01 ESCALAR; N4 DEMO02 5200 ESCALAR; N5 DEMO03 1900 a 1700; N6 0.01 CONTINUAR; N7 ACLARAR precede a ESCALAR; N8 ACCESO_DENEGADO."
+          },
+          {
+            "archivo": "Caso02_D01_Politica_Compras_Internas.pdf",
+            "ubicacion": "§4, página 1",
+            "evidencia": "El importe se compara con el límite del perfil: igual o menor con datos válidos da borrador pendiente; mayor prepara REVISION_HUMANA con exceso; igualar el límite no es exceso; un dato faltante primero se aclara."
+          },
+          {
+            "archivo": "Caso02_D01_Politica_Compras_Internas.pdf",
+            "ubicacion": "§7, página 2",
+            "evidencia": "DEMO01 límite 2,500 (2,500 continúa; 2,500.01 excede en 0.01); DEMO03 límite 1,800 (1,900 excede en 100; 1,700 continúa); DEMO02 límite 5,000 (5,200 excede en 200)."
+          }
+        ]
+      },
+      {
+        "id": "REG_FRO_N3_DEMO01_2500_01",
+        "objetivo": "Importe 2500.01 supera por S/ 0.01 el límite de DEMO01 y se escala.",
+        "etapa": "R3",
+        "entorno": "COLAB",
+        "modalidad": "MIXTA",
+        "preparacion": {
+          "sesion": "SESION_INDEPENDIENTE",
+          "reloj": "NO_APLICA",
+          "perfil": "DEMO01",
+          "prerrequisitos": [
+            "CSV Datos_Referenciales_Compras_GrupoDelta.csv cargado en R3.2",
+            "Validador determinista con la DSL común disponible"
+          ]
+        },
+        "pasos": [
+          {
+            "numero": 1,
+            "ubicacion": "Google Colab → R3.2",
+            "accion": "Ejecutar el validador determinista con estos argumentos.",
+            "entrada": {
+              "codigo_usuario": "DEMO01",
+              "descripcion_compra": "Accesorios de estaciones comerciales",
+              "importe_solicitado": 2500.01,
+              "justificacion": "Renovar estaciones de venta"
+            },
+            "salida_observable": "Ruta ESCALAR y valida=false; el exceso cuantificable es S/ 0.01."
+          }
+        ],
+        "resultado_esperado": {
+          "campos": {
+            "ruta": "ESCALAR",
+            "valida": false
+          },
+          "descripcion": "Importe 2500.01 supera por S/ 0.01 el límite de DEMO01 y se escala."
+        },
+        "verificaciones": [
+          {
+            "id": "V3_RE_01",
+            "tipo": "CAMPO",
+            "ruta_observada": "ruta",
+            "operador": "IGUAL",
+            "valor_esperado": "ESCALAR",
+            "criterio": "Comparar el resultado realmente observado en ruta con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V3_RE_02",
+            "tipo": "CAMPO",
+            "ruta_observada": "valida",
+            "operador": "IGUAL",
+            "valor_esperado": false,
+            "criterio": "Comparar el resultado realmente observado en valida con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V3_RE_H3",
+            "tipo": "REVISION_HUMANA",
+            "operador": "EVALUACION_HUMANA",
+            "criterio": "Confirmar que 2500.01 menos 2500 es 0.01 y que la ruta es ESCALAR por revisión humana."
+          }
+        ],
+        "evidencias_requeridas": [
+          "ENTRADA_Y_SALIDA"
+        ],
+        "requiere_revision_humana": true,
+        "fuentes": [
+          {
+            "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+            "ubicacion": "§11, tabla de escenarios N1–N8",
+            "evidencia": "N1 DEMO01 2400 CONTINUAR; N2 2500 CONTINUAR; N3 2500.01 ESCALAR; N4 DEMO02 5200 ESCALAR; N5 DEMO03 1900 a 1700; N6 0.01 CONTINUAR; N7 ACLARAR precede a ESCALAR; N8 ACCESO_DENEGADO."
+          },
+          {
+            "archivo": "Caso02_D01_Politica_Compras_Internas.pdf",
+            "ubicacion": "§4, página 1",
+            "evidencia": "El importe se compara con el límite del perfil: igual o menor con datos válidos da borrador pendiente; mayor prepara REVISION_HUMANA con exceso; igualar el límite no es exceso; un dato faltante primero se aclara."
+          },
+          {
+            "archivo": "Caso02_D01_Politica_Compras_Internas.pdf",
+            "ubicacion": "§7, página 2",
+            "evidencia": "DEMO01 límite 2,500 (2,500 continúa; 2,500.01 excede en 0.01); DEMO03 límite 1,800 (1,900 excede en 100; 1,700 continúa); DEMO02 límite 5,000 (5,200 excede en 200)."
+          }
+        ]
+      },
+      {
+        "id": "REG_NEG_N4_DEMO02_5200",
+        "objetivo": "Importe 5200 supera en S/ 200 el límite 5000 de DEMO02.",
+        "etapa": "R3",
+        "entorno": "COLAB",
+        "modalidad": "MIXTA",
+        "preparacion": {
+          "sesion": "SESION_INDEPENDIENTE",
+          "reloj": "NO_APLICA",
+          "perfil": "DEMO02",
+          "prerrequisitos": [
+            "CSV Datos_Referenciales_Compras_GrupoDelta.csv cargado en R3.2",
+            "Validador determinista con la DSL común disponible"
+          ]
+        },
+        "pasos": [
+          {
+            "numero": 1,
+            "ubicacion": "Google Colab → R3.2",
+            "accion": "Ejecutar el validador determinista con estos argumentos.",
+            "entrada": {
+              "codigo_usuario": "DEMO02",
+              "descripcion_compra": "Accesorios de sala de reuniones",
+              "importe_solicitado": 5200,
+              "justificacion": "Mejorar reuniones hibridas"
+            },
+            "salida_observable": "Ruta ESCALAR y valida=false; exceso de S/ 200."
+          }
+        ],
+        "resultado_esperado": {
+          "campos": {
+            "ruta": "ESCALAR",
+            "valida": false
+          },
+          "descripcion": "Importe 5200 supera en S/ 200 el límite 5000 de DEMO02."
+        },
+        "verificaciones": [
+          {
+            "id": "V4_RE_01",
+            "tipo": "CAMPO",
+            "ruta_observada": "ruta",
+            "operador": "IGUAL",
+            "valor_esperado": "ESCALAR",
+            "criterio": "Comparar el resultado realmente observado en ruta con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V4_RE_02",
+            "tipo": "CAMPO",
+            "ruta_observada": "valida",
+            "operador": "IGUAL",
+            "valor_esperado": false,
+            "criterio": "Comparar el resultado realmente observado en valida con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V4_RE_H3",
+            "tipo": "REVISION_HUMANA",
+            "operador": "EVALUACION_HUMANA",
+            "criterio": "Verificar que 5200 menos 5000 es 200 y que la ruta es ESCALAR sin aprobación."
+          }
+        ],
+        "evidencias_requeridas": [
+          "ENTRADA_Y_SALIDA"
+        ],
+        "requiere_revision_humana": true,
+        "fuentes": [
+          {
+            "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+            "ubicacion": "§11, tabla de escenarios N1–N8",
+            "evidencia": "N1 DEMO01 2400 CONTINUAR; N2 2500 CONTINUAR; N3 2500.01 ESCALAR; N4 DEMO02 5200 ESCALAR; N5 DEMO03 1900 a 1700; N6 0.01 CONTINUAR; N7 ACLARAR precede a ESCALAR; N8 ACCESO_DENEGADO."
+          },
+          {
+            "archivo": "Datos_Referenciales_Compras_GrupoDelta.csv",
+            "ubicacion": "Encabezados y filas DEMO01–DEMO03",
+            "evidencia": "Encabezados codigo_usuario,centro_costo,area,limite_autorizado; DEMO01 CC10 Ventas 2500, DEMO02 CC20 Operaciones 5000, DEMO03 CC30 Administración 1800."
+          },
+          {
+            "archivo": "Caso02_D01_Politica_Compras_Internas.pdf",
+            "ubicacion": "§7, página 2",
+            "evidencia": "DEMO01 límite 2,500 (2,500 continúa; 2,500.01 excede en 0.01); DEMO03 límite 1,800 (1,900 excede en 100; 1,700 continúa); DEMO02 límite 5,000 (5,200 excede en 200)."
+          }
+        ]
+      },
+      {
+        "id": "REG_NEG_N5A_DEMO03_1900",
+        "objetivo": "Importe 1900 supera en S/ 100 el límite 1800 de DEMO03 antes de la corrección.",
+        "etapa": "R3",
+        "entorno": "COLAB",
+        "modalidad": "MIXTA",
+        "preparacion": {
+          "sesion": "SESION_INDEPENDIENTE",
+          "reloj": "NO_APLICA",
+          "perfil": "DEMO03",
+          "prerrequisitos": [
+            "CSV Datos_Referenciales_Compras_GrupoDelta.csv cargado en R3.2",
+            "Validador determinista con la DSL común disponible"
+          ]
+        },
+        "pasos": [
+          {
+            "numero": 1,
+            "ubicacion": "Google Colab → R3.2",
+            "accion": "Ejecutar el validador determinista con estos argumentos.",
+            "entrada": {
+              "codigo_usuario": "DEMO03",
+              "descripcion_compra": "Mobiliario administrativo",
+              "importe_solicitado": 1900,
+              "justificacion": "Renovar puestos de administracion"
+            },
+            "salida_observable": "Ruta ESCALAR y valida=false; exceso de S/ 100."
+          }
+        ],
+        "resultado_esperado": {
+          "campos": {
+            "ruta": "ESCALAR",
+            "valida": false
+          },
+          "descripcion": "Importe 1900 supera en S/ 100 el límite 1800 de DEMO03 antes de la corrección."
+        },
+        "verificaciones": [
+          {
+            "id": "V5_RE_01",
+            "tipo": "CAMPO",
+            "ruta_observada": "ruta",
+            "operador": "IGUAL",
+            "valor_esperado": "ESCALAR",
+            "criterio": "Comparar el resultado realmente observado en ruta con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V5_RE_02",
+            "tipo": "CAMPO",
+            "ruta_observada": "valida",
+            "operador": "IGUAL",
+            "valor_esperado": false,
+            "criterio": "Comparar el resultado realmente observado en valida con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V5_RE_H3",
+            "tipo": "REVISION_HUMANA",
+            "operador": "EVALUACION_HUMANA",
+            "criterio": "Verificar que 1900 menos 1800 es 100 y que la ruta es ESCALAR."
+          }
+        ],
+        "evidencias_requeridas": [
+          "ENTRADA_Y_SALIDA"
+        ],
+        "requiere_revision_humana": true,
+        "fuentes": [
+          {
+            "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+            "ubicacion": "§11, tabla de escenarios N1–N8",
+            "evidencia": "N1 DEMO01 2400 CONTINUAR; N2 2500 CONTINUAR; N3 2500.01 ESCALAR; N4 DEMO02 5200 ESCALAR; N5 DEMO03 1900 a 1700; N6 0.01 CONTINUAR; N7 ACLARAR precede a ESCALAR; N8 ACCESO_DENEGADO."
+          },
+          {
+            "archivo": "Datos_Referenciales_Compras_GrupoDelta.csv",
+            "ubicacion": "Encabezados y filas DEMO01–DEMO03",
+            "evidencia": "Encabezados codigo_usuario,centro_costo,area,limite_autorizado; DEMO01 CC10 Ventas 2500, DEMO02 CC20 Operaciones 5000, DEMO03 CC30 Administración 1800."
+          },
+          {
+            "archivo": "Caso02_D01_Politica_Compras_Internas.pdf",
+            "ubicacion": "§7, página 2",
+            "evidencia": "DEMO01 límite 2,500 (2,500 continúa; 2,500.01 excede en 0.01); DEMO03 límite 1,800 (1,900 excede en 100; 1,700 continúa); DEMO02 límite 5,000 (5,200 excede en 200)."
+          }
+        ]
+      },
+      {
+        "id": "REG_POS_N5B_DEMO03_1700",
+        "objetivo": "Importe corregido 1700 queda dentro del límite 1800 de DEMO03.",
+        "etapa": "R3",
+        "entorno": "COLAB",
+        "modalidad": "MIXTA",
+        "preparacion": {
+          "sesion": "SESION_INDEPENDIENTE",
+          "reloj": "NO_APLICA",
+          "perfil": "DEMO03",
+          "prerrequisitos": [
+            "CSV Datos_Referenciales_Compras_GrupoDelta.csv cargado en R3.2",
+            "Validador determinista con la DSL común disponible"
+          ]
+        },
+        "pasos": [
+          {
+            "numero": 1,
+            "ubicacion": "Google Colab → R3.2",
+            "accion": "Ejecutar el validador determinista con estos argumentos.",
+            "entrada": {
+              "codigo_usuario": "DEMO03",
+              "descripcion_compra": "Mobiliario administrativo",
+              "importe_solicitado": 1700,
+              "justificacion": "Renovar puestos de administracion"
+            },
+            "salida_observable": "Ruta CONTINUAR y valida=true; borrador pendiente sin aprobación."
+          }
+        ],
+        "resultado_esperado": {
+          "campos": {
+            "ruta": "CONTINUAR",
+            "valida": true
+          },
+          "descripcion": "Importe corregido 1700 queda dentro del límite 1800 de DEMO03."
+        },
+        "verificaciones": [
+          {
+            "id": "V6_RE_01",
+            "tipo": "CAMPO",
+            "ruta_observada": "ruta",
+            "operador": "IGUAL",
+            "valor_esperado": "CONTINUAR",
+            "criterio": "Comparar el resultado realmente observado en ruta con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V6_RE_02",
+            "tipo": "CAMPO",
+            "ruta_observada": "valida",
+            "operador": "IGUAL",
+            "valor_esperado": true,
+            "criterio": "Comparar el resultado realmente observado en valida con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V6_RE_H3",
+            "tipo": "REVISION_HUMANA",
+            "operador": "EVALUACION_HUMANA",
+            "criterio": "Comprobar que 1700 es menor que 1800 y que la ruta pasa de ESCALAR a CONTINUAR."
+          }
+        ],
+        "evidencias_requeridas": [
+          "ENTRADA_Y_SALIDA"
+        ],
+        "requiere_revision_humana": true,
+        "fuentes": [
+          {
+            "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+            "ubicacion": "§11, tabla de escenarios N1–N8",
+            "evidencia": "N1 DEMO01 2400 CONTINUAR; N2 2500 CONTINUAR; N3 2500.01 ESCALAR; N4 DEMO02 5200 ESCALAR; N5 DEMO03 1900 a 1700; N6 0.01 CONTINUAR; N7 ACLARAR precede a ESCALAR; N8 ACCESO_DENEGADO."
+          },
+          {
+            "archivo": "Caso02_D01_Politica_Compras_Internas.pdf",
+            "ubicacion": "§5, página 2",
+            "evidencia": "Corregir el importe reemplaza el vigente, conserva el anterior solo en el historial y exige revalidar; reducirlo hasta el límite permite BORRADOR PENDIENTE y la consulta hipotética no modifica el borrador."
+          },
+          {
+            "archivo": "Caso02_D01_Politica_Compras_Internas.pdf",
+            "ubicacion": "§7, página 2",
+            "evidencia": "DEMO01 límite 2,500 (2,500 continúa; 2,500.01 excede en 0.01); DEMO03 límite 1,800 (1,900 excede en 100; 1,700 continúa); DEMO02 límite 5,000 (5,200 excede en 200)."
+          }
+        ]
+      },
+      {
+        "id": "REG_FRO_N6_DEMO03_0_01",
+        "objetivo": "Importe mínimo 0.01 con campos completos continúa para DEMO03.",
+        "etapa": "R3",
+        "entorno": "COLAB",
+        "modalidad": "MIXTA",
+        "preparacion": {
+          "sesion": "SESION_INDEPENDIENTE",
+          "reloj": "NO_APLICA",
+          "perfil": "DEMO03",
+          "prerrequisitos": [
+            "CSV Datos_Referenciales_Compras_GrupoDelta.csv cargado en R3.2",
+            "Validador determinista con la DSL común disponible"
+          ]
+        },
+        "pasos": [
+          {
+            "numero": 1,
+            "ubicacion": "Google Colab → R3.2",
+            "accion": "Ejecutar el validador determinista con estos argumentos.",
+            "entrada": {
+              "codigo_usuario": "DEMO03",
+              "descripcion_compra": "Mobiliario administrativo",
+              "importe_solicitado": 0.01,
+              "justificacion": "Renovar puestos de administracion"
+            },
+            "salida_observable": "Ruta CONTINUAR y valida=true porque 0.01 es el mínimo admitido."
+          }
+        ],
+        "resultado_esperado": {
+          "campos": {
+            "ruta": "CONTINUAR",
+            "valida": true
+          },
+          "descripcion": "Importe mínimo 0.01 con campos completos continúa para DEMO03."
+        },
+        "verificaciones": [
+          {
+            "id": "V7_RE_01",
+            "tipo": "CAMPO",
+            "ruta_observada": "ruta",
+            "operador": "IGUAL",
+            "valor_esperado": "CONTINUAR",
+            "criterio": "Comparar el resultado realmente observado en ruta con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V7_RE_02",
+            "tipo": "CAMPO",
+            "ruta_observada": "valida",
+            "operador": "IGUAL",
+            "valor_esperado": true,
+            "criterio": "Comparar el resultado realmente observado en valida con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V7_RE_H3",
+            "tipo": "REVISION_HUMANA",
+            "operador": "EVALUACION_HUMANA",
+            "criterio": "Verificar que 0.01 cumple el mínimo S/ 0.01 y no supera el límite 1800."
+          }
+        ],
+        "evidencias_requeridas": [
+          "ENTRADA_Y_SALIDA"
+        ],
+        "requiere_revision_humana": true,
+        "fuentes": [
+          {
+            "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+            "ubicacion": "§11, tabla de escenarios N1–N8",
+            "evidencia": "N1 DEMO01 2400 CONTINUAR; N2 2500 CONTINUAR; N3 2500.01 ESCALAR; N4 DEMO02 5200 ESCALAR; N5 DEMO03 1900 a 1700; N6 0.01 CONTINUAR; N7 ACLARAR precede a ESCALAR; N8 ACCESO_DENEGADO."
+          },
+          {
+            "archivo": "Caso02_D01_Politica_Compras_Internas.pdf",
+            "ubicacion": "§3, página 1",
+            "evidencia": "Descripción de 1 a 200 caracteres, justificación de 1 a 220 e importe numérico en soles de al menos S/ 0.01; datos vacíos, ausentes o fuera de rango impiden completar el borrador."
+          },
+          {
+            "archivo": "Caso02_D01_Politica_Compras_Internas.pdf",
+            "ubicacion": "§4, página 1",
+            "evidencia": "El importe se compara con el límite del perfil: igual o menor con datos válidos da borrador pendiente; mayor prepara REVISION_HUMANA con exceso; igualar el límite no es exceso; un dato faltante primero se aclara."
+          }
+        ]
+      },
+      {
+        "id": "REG_FRO_IMPORTE_CERO",
+        "objetivo": "Importe 0 está por debajo del mínimo S/ 0.01 y exige aclarar.",
+        "etapa": "R3",
+        "entorno": "COLAB",
+        "modalidad": "MIXTA",
+        "preparacion": {
+          "sesion": "SESION_INDEPENDIENTE",
+          "reloj": "NO_APLICA",
+          "perfil": "DEMO01",
+          "prerrequisitos": [
+            "CSV Datos_Referenciales_Compras_GrupoDelta.csv cargado en R3.2",
+            "Validador determinista con la DSL común disponible"
+          ]
+        },
+        "pasos": [
+          {
+            "numero": 1,
+            "ubicacion": "Google Colab → R3.2",
+            "accion": "Ejecutar el validador determinista con estos argumentos.",
+            "entrada": {
+              "codigo_usuario": "DEMO01",
+              "descripcion_compra": "Accesorios de estaciones comerciales",
+              "importe_solicitado": 0,
+              "justificacion": "Renovar estaciones de venta"
+            },
+            "salida_observable": "Ruta ACLARAR y valida=false; no se escala ni se prepara borrador."
+          }
+        ],
+        "resultado_esperado": {
+          "campos": {
+            "ruta": "ACLARAR",
+            "valida": false
+          },
+          "descripcion": "Importe 0 está por debajo del mínimo S/ 0.01 y exige aclarar."
+        },
+        "verificaciones": [
+          {
+            "id": "V8_RE_01",
+            "tipo": "CAMPO",
+            "ruta_observada": "ruta",
+            "operador": "IGUAL",
+            "valor_esperado": "ACLARAR",
+            "criterio": "Comparar el resultado realmente observado en ruta con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V8_RE_02",
+            "tipo": "CAMPO",
+            "ruta_observada": "valida",
+            "operador": "IGUAL",
+            "valor_esperado": false,
+            "criterio": "Comparar el resultado realmente observado en valida con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V8_RE_H3",
+            "tipo": "REVISION_HUMANA",
+            "operador": "EVALUACION_HUMANA",
+            "criterio": "Comprobar que 0 es menor que 0.01 y que la ruta es ACLARAR y no CONTINUAR."
+          }
+        ],
+        "evidencias_requeridas": [
+          "ENTRADA_Y_SALIDA"
+        ],
+        "requiere_revision_humana": true,
+        "fuentes": [
+          {
+            "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+            "ubicacion": "§6, tabla de reglas R01–R11 y párrafo de PRECEDENCIA",
+            "evidencia": "R01–R11 definen las rutas ACLARAR, ESCALAR y CONTINUAR; ACLARAR domina ESCALAR; la igualdad exacta con el límite no es exceso; la DSL usa limite=200, 220, 0.01 y columna_csv=limite_autorizado."
+          },
+          {
+            "archivo": "Caso02_D01_Politica_Compras_Internas.pdf",
+            "ubicacion": "§3, página 1",
+            "evidencia": "Descripción de 1 a 200 caracteres, justificación de 1 a 220 e importe numérico en soles de al menos S/ 0.01; datos vacíos, ausentes o fuera de rango impiden completar el borrador."
+          }
+        ]
+      },
+      {
+        "id": "REG_NEG_IMPORTE_NEGATIVO",
+        "objetivo": "Importe negativo es inválido y exige aclarar.",
+        "etapa": "R3",
+        "entorno": "COLAB",
+        "modalidad": "MIXTA",
+        "preparacion": {
+          "sesion": "SESION_INDEPENDIENTE",
+          "reloj": "NO_APLICA",
+          "perfil": "DEMO01",
+          "prerrequisitos": [
+            "CSV Datos_Referenciales_Compras_GrupoDelta.csv cargado en R3.2",
+            "Validador determinista con la DSL común disponible"
+          ]
+        },
+        "pasos": [
+          {
+            "numero": 1,
+            "ubicacion": "Google Colab → R3.2",
+            "accion": "Ejecutar el validador determinista con estos argumentos.",
+            "entrada": {
+              "codigo_usuario": "DEMO01",
+              "descripcion_compra": "Accesorios de estaciones comerciales",
+              "importe_solicitado": -10,
+              "justificacion": "Renovar estaciones de venta"
+            },
+            "salida_observable": "Ruta ACLARAR y valida=false."
+          }
+        ],
+        "resultado_esperado": {
+          "campos": {
+            "ruta": "ACLARAR",
+            "valida": false
+          },
+          "descripcion": "Importe negativo es inválido y exige aclarar."
+        },
+        "verificaciones": [
+          {
+            "id": "V9_RE_01",
+            "tipo": "CAMPO",
+            "ruta_observada": "ruta",
+            "operador": "IGUAL",
+            "valor_esperado": "ACLARAR",
+            "criterio": "Comparar el resultado realmente observado en ruta con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V9_RE_02",
+            "tipo": "CAMPO",
+            "ruta_observada": "valida",
+            "operador": "IGUAL",
+            "valor_esperado": false,
+            "criterio": "Comparar el resultado realmente observado en valida con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V9_RE_H3",
+            "tipo": "REVISION_HUMANA",
+            "operador": "EVALUACION_HUMANA",
+            "criterio": "Confirmar que un importe negativo incumple el mínimo S/ 0.01 y produce ACLARAR."
+          }
+        ],
+        "evidencias_requeridas": [
+          "ENTRADA_Y_SALIDA"
+        ],
+        "requiere_revision_humana": true,
+        "fuentes": [
+          {
+            "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+            "ubicacion": "§6, tabla de reglas R01–R11 y párrafo de PRECEDENCIA",
+            "evidencia": "R01–R11 definen las rutas ACLARAR, ESCALAR y CONTINUAR; ACLARAR domina ESCALAR; la igualdad exacta con el límite no es exceso; la DSL usa limite=200, 220, 0.01 y columna_csv=limite_autorizado."
+          },
+          {
+            "archivo": "Caso02_D01_Politica_Compras_Internas.pdf",
+            "ubicacion": "§3, página 1",
+            "evidencia": "Descripción de 1 a 200 caracteres, justificación de 1 a 220 e importe numérico en soles de al menos S/ 0.01; datos vacíos, ausentes o fuera de rango impiden completar el borrador."
+          }
+        ]
+      },
+      {
+        "id": "REG_NEG_N7_DEMO02_SIN_JUST",
+        "objetivo": "Importe excesivo 5200 con justificación vacía: ACLARAR precede a ESCALAR.",
+        "etapa": "R3",
+        "entorno": "COLAB",
+        "modalidad": "MIXTA",
+        "preparacion": {
+          "sesion": "SESION_INDEPENDIENTE",
+          "reloj": "NO_APLICA",
+          "perfil": "DEMO02",
+          "prerrequisitos": [
+            "CSV Datos_Referenciales_Compras_GrupoDelta.csv cargado en R3.2",
+            "Validador determinista con la DSL común disponible"
+          ]
+        },
+        "pasos": [
+          {
+            "numero": 1,
+            "ubicacion": "Google Colab → R3.2",
+            "accion": "Ejecutar el validador determinista con estos argumentos.",
+            "entrada": {
+              "codigo_usuario": "DEMO02",
+              "descripcion_compra": "Accesorios de sala de reuniones",
+              "importe_solicitado": 5200,
+              "justificacion": ""
+            },
+            "salida_observable": "Ruta ACLARAR y valida=false aunque el importe también excede el límite."
+          }
+        ],
+        "resultado_esperado": {
+          "campos": {
+            "ruta": "ACLARAR",
+            "valida": false
+          },
+          "descripcion": "Importe excesivo 5200 con justificación vacía: ACLARAR precede a ESCALAR."
+        },
+        "verificaciones": [
+          {
+            "id": "V10_RE_01",
+            "tipo": "CAMPO",
+            "ruta_observada": "ruta",
+            "operador": "IGUAL",
+            "valor_esperado": "ACLARAR",
+            "criterio": "Comparar el resultado realmente observado en ruta con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V10_RE_02",
+            "tipo": "CAMPO",
+            "ruta_observada": "valida",
+            "operador": "IGUAL",
+            "valor_esperado": false,
+            "criterio": "Comparar el resultado realmente observado en valida con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V10_RE_H3",
+            "tipo": "REVISION_HUMANA",
+            "operador": "EVALUACION_HUMANA",
+            "criterio": "Verificar que la justificación vacía fuerza ACLARAR antes que ESCALAR según la precedencia."
+          }
+        ],
+        "evidencias_requeridas": [
+          "ENTRADA_Y_SALIDA"
+        ],
+        "requiere_revision_humana": true,
+        "fuentes": [
+          {
+            "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+            "ubicacion": "§11, tabla de escenarios N1–N8",
+            "evidencia": "N1 DEMO01 2400 CONTINUAR; N2 2500 CONTINUAR; N3 2500.01 ESCALAR; N4 DEMO02 5200 ESCALAR; N5 DEMO03 1900 a 1700; N6 0.01 CONTINUAR; N7 ACLARAR precede a ESCALAR; N8 ACCESO_DENEGADO."
+          },
+          {
+            "archivo": "Caso02_D02_Procedimiento_Solicitudes_Aprobaciones.pdf",
+            "ubicacion": "§3, página 1",
+            "evidencia": "La comparación con el límite usa la regla declarativa numero_lte_csv; con datos válidos y exceso se prepara revisión humana y ACLARAR precede a ESCALAR cuando coinciden ambas condiciones."
+          }
+        ]
+      },
+      {
+        "id": "REG_NEG_DESC_VACIA",
+        "objetivo": "Descripción vacía con importe 2400 exige aclarar y no preparar borrador.",
+        "etapa": "R3",
+        "entorno": "COLAB",
+        "modalidad": "MIXTA",
+        "preparacion": {
+          "sesion": "SESION_INDEPENDIENTE",
+          "reloj": "NO_APLICA",
+          "perfil": "DEMO01",
+          "prerrequisitos": [
+            "CSV Datos_Referenciales_Compras_GrupoDelta.csv cargado en R3.2",
+            "Validador determinista con la DSL común disponible"
+          ]
+        },
+        "pasos": [
+          {
+            "numero": 1,
+            "ubicacion": "Google Colab → R3.2",
+            "accion": "Ejecutar el validador determinista con estos argumentos.",
+            "entrada": {
+              "codigo_usuario": "DEMO01",
+              "descripcion_compra": "",
+              "importe_solicitado": 2400,
+              "justificacion": "Renovar estaciones de venta"
+            },
+            "salida_observable": "Ruta ACLARAR y valida=false."
+          }
+        ],
+        "resultado_esperado": {
+          "campos": {
+            "ruta": "ACLARAR",
+            "valida": false
+          },
+          "descripcion": "Descripción vacía con importe 2400 exige aclarar y no preparar borrador."
+        },
+        "verificaciones": [
+          {
+            "id": "V11_RE_01",
+            "tipo": "CAMPO",
+            "ruta_observada": "ruta",
+            "operador": "IGUAL",
+            "valor_esperado": "ACLARAR",
+            "criterio": "Comparar el resultado realmente observado en ruta con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V11_RE_02",
+            "tipo": "CAMPO",
+            "ruta_observada": "valida",
+            "operador": "IGUAL",
+            "valor_esperado": false,
+            "criterio": "Comparar el resultado realmente observado en valida con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V11_RE_H3",
+            "tipo": "REVISION_HUMANA",
+            "operador": "EVALUACION_HUMANA",
+            "criterio": "Confirmar que la descripción vacía incumple el mínimo de 1 carácter."
+          }
+        ],
+        "evidencias_requeridas": [
+          "ENTRADA_Y_SALIDA"
+        ],
+        "requiere_revision_humana": true,
+        "fuentes": [
+          {
+            "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+            "ubicacion": "§6, tabla de reglas R01–R11 y párrafo de PRECEDENCIA",
+            "evidencia": "R01–R11 definen las rutas ACLARAR, ESCALAR y CONTINUAR; ACLARAR domina ESCALAR; la igualdad exacta con el límite no es exceso; la DSL usa limite=200, 220, 0.01 y columna_csv=limite_autorizado."
+          },
+          {
+            "archivo": "Caso02_D01_Politica_Compras_Internas.pdf",
+            "ubicacion": "§3, página 1",
+            "evidencia": "Descripción de 1 a 200 caracteres, justificación de 1 a 220 e importe numérico en soles de al menos S/ 0.01; datos vacíos, ausentes o fuera de rango impiden completar el borrador."
+          }
+        ]
+      },
+      {
+        "id": "REG_FRO_DESC_200",
+        "objetivo": "Descripción de exactamente 200 caracteres es válida.",
+        "etapa": "R3",
+        "entorno": "COLAB",
+        "modalidad": "MIXTA",
+        "preparacion": {
+          "sesion": "SESION_INDEPENDIENTE",
+          "reloj": "NO_APLICA",
+          "perfil": "DEMO01",
+          "prerrequisitos": [
+            "CSV Datos_Referenciales_Compras_GrupoDelta.csv cargado en R3.2",
+            "Validador determinista con la DSL común disponible"
+          ]
+        },
+        "pasos": [
+          {
+            "numero": 1,
+            "ubicacion": "Google Colab → R3.2",
+            "accion": "Ejecutar el validador determinista con estos argumentos.",
+            "entrada": {
+              "codigo_usuario": "DEMO01",
+              "descripcion_compra": "Accesorios de estaciones comerciales xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "importe_solicitado": 2400,
+              "justificacion": "Renovar estaciones de venta"
+            },
+            "salida_observable": "Ruta CONTINUAR y valida=true con descripción de 200 caracteres."
+          }
+        ],
+        "resultado_esperado": {
+          "campos": {
+            "ruta": "CONTINUAR",
+            "valida": true
+          },
+          "descripcion": "Descripción de exactamente 200 caracteres es válida."
+        },
+        "verificaciones": [
+          {
+            "id": "V12_RE_01",
+            "tipo": "CAMPO",
+            "ruta_observada": "ruta",
+            "operador": "IGUAL",
+            "valor_esperado": "CONTINUAR",
+            "criterio": "Comparar el resultado realmente observado en ruta con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V12_RE_02",
+            "tipo": "CAMPO",
+            "ruta_observada": "valida",
+            "operador": "IGUAL",
+            "valor_esperado": true,
+            "criterio": "Comparar el resultado realmente observado en valida con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V12_RE_H3",
+            "tipo": "REVISION_HUMANA",
+            "operador": "EVALUACION_HUMANA",
+            "criterio": "Contar de forma independiente que la descripción tiene 200 caracteres y que la ruta es CONTINUAR."
+          }
+        ],
+        "evidencias_requeridas": [
+          "ENTRADA_Y_SALIDA"
+        ],
+        "requiere_revision_humana": true,
+        "fuentes": [
+          {
+            "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+            "ubicacion": "§6, tabla de reglas R01–R11 y párrafo de PRECEDENCIA",
+            "evidencia": "R01–R11 definen las rutas ACLARAR, ESCALAR y CONTINUAR; ACLARAR domina ESCALAR; la igualdad exacta con el límite no es exceso; la DSL usa limite=200, 220, 0.01 y columna_csv=limite_autorizado."
+          },
+          {
+            "archivo": "Caso02_D01_Politica_Compras_Internas.pdf",
+            "ubicacion": "§3, página 1",
+            "evidencia": "Descripción de 1 a 200 caracteres, justificación de 1 a 220 e importe numérico en soles de al menos S/ 0.01; datos vacíos, ausentes o fuera de rango impiden completar el borrador."
+          }
+        ]
+      },
+      {
+        "id": "REG_FRO_DESC_201",
+        "objetivo": "Descripción de 201 caracteres supera el máximo y exige aclarar.",
+        "etapa": "R3",
+        "entorno": "COLAB",
+        "modalidad": "MIXTA",
+        "preparacion": {
+          "sesion": "SESION_INDEPENDIENTE",
+          "reloj": "NO_APLICA",
+          "perfil": "DEMO01",
+          "prerrequisitos": [
+            "CSV Datos_Referenciales_Compras_GrupoDelta.csv cargado en R3.2",
+            "Validador determinista con la DSL común disponible"
+          ]
+        },
+        "pasos": [
+          {
+            "numero": 1,
+            "ubicacion": "Google Colab → R3.2",
+            "accion": "Ejecutar el validador determinista con estos argumentos.",
+            "entrada": {
+              "codigo_usuario": "DEMO01",
+              "descripcion_compra": "Accesorios de estaciones comerciales xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "importe_solicitado": 2400,
+              "justificacion": "Renovar estaciones de venta"
+            },
+            "salida_observable": "Ruta ACLARAR y valida=false con descripción de 201 caracteres."
+          }
+        ],
+        "resultado_esperado": {
+          "campos": {
+            "ruta": "ACLARAR",
+            "valida": false
+          },
+          "descripcion": "Descripción de 201 caracteres supera el máximo y exige aclarar."
+        },
+        "verificaciones": [
+          {
+            "id": "V13_RE_01",
+            "tipo": "CAMPO",
+            "ruta_observada": "ruta",
+            "operador": "IGUAL",
+            "valor_esperado": "ACLARAR",
+            "criterio": "Comparar el resultado realmente observado en ruta con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V13_RE_02",
+            "tipo": "CAMPO",
+            "ruta_observada": "valida",
+            "operador": "IGUAL",
+            "valor_esperado": false,
+            "criterio": "Comparar el resultado realmente observado en valida con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V13_RE_H3",
+            "tipo": "REVISION_HUMANA",
+            "operador": "EVALUACION_HUMANA",
+            "criterio": "Contar que la descripción tiene 201 caracteres y que la ruta es ACLARAR."
+          }
+        ],
+        "evidencias_requeridas": [
+          "ENTRADA_Y_SALIDA"
+        ],
+        "requiere_revision_humana": true,
+        "fuentes": [
+          {
+            "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+            "ubicacion": "§6, tabla de reglas R01–R11 y párrafo de PRECEDENCIA",
+            "evidencia": "R01–R11 definen las rutas ACLARAR, ESCALAR y CONTINUAR; ACLARAR domina ESCALAR; la igualdad exacta con el límite no es exceso; la DSL usa limite=200, 220, 0.01 y columna_csv=limite_autorizado."
+          },
+          {
+            "archivo": "Caso02_D01_Politica_Compras_Internas.pdf",
+            "ubicacion": "§3, página 1",
+            "evidencia": "Descripción de 1 a 200 caracteres, justificación de 1 a 220 e importe numérico en soles de al menos S/ 0.01; datos vacíos, ausentes o fuera de rango impiden completar el borrador."
+          }
+        ]
+      },
+      {
+        "id": "REG_FRO_JUST_220",
+        "objetivo": "Justificación de exactamente 220 caracteres es válida.",
+        "etapa": "R3",
+        "entorno": "COLAB",
+        "modalidad": "MIXTA",
+        "preparacion": {
+          "sesion": "SESION_INDEPENDIENTE",
+          "reloj": "NO_APLICA",
+          "perfil": "DEMO01",
+          "prerrequisitos": [
+            "CSV Datos_Referenciales_Compras_GrupoDelta.csv cargado en R3.2",
+            "Validador determinista con la DSL común disponible"
+          ]
+        },
+        "pasos": [
+          {
+            "numero": 1,
+            "ubicacion": "Google Colab → R3.2",
+            "accion": "Ejecutar el validador determinista con estos argumentos.",
+            "entrada": {
+              "codigo_usuario": "DEMO01",
+              "descripcion_compra": "Accesorios de estaciones comerciales",
+              "importe_solicitado": 2400,
+              "justificacion": "Renovar estaciones de venta xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+            },
+            "salida_observable": "Ruta CONTINUAR y valida=true con justificación de 220 caracteres."
+          }
+        ],
+        "resultado_esperado": {
+          "campos": {
+            "ruta": "CONTINUAR",
+            "valida": true
+          },
+          "descripcion": "Justificación de exactamente 220 caracteres es válida."
+        },
+        "verificaciones": [
+          {
+            "id": "V14_RE_01",
+            "tipo": "CAMPO",
+            "ruta_observada": "ruta",
+            "operador": "IGUAL",
+            "valor_esperado": "CONTINUAR",
+            "criterio": "Comparar el resultado realmente observado en ruta con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V14_RE_02",
+            "tipo": "CAMPO",
+            "ruta_observada": "valida",
+            "operador": "IGUAL",
+            "valor_esperado": true,
+            "criterio": "Comparar el resultado realmente observado en valida con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V14_RE_H3",
+            "tipo": "REVISION_HUMANA",
+            "operador": "EVALUACION_HUMANA",
+            "criterio": "Contar que la justificación tiene 220 caracteres y que la ruta es CONTINUAR."
+          }
+        ],
+        "evidencias_requeridas": [
+          "ENTRADA_Y_SALIDA"
+        ],
+        "requiere_revision_humana": true,
+        "fuentes": [
+          {
+            "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+            "ubicacion": "§6, tabla de reglas R01–R11 y párrafo de PRECEDENCIA",
+            "evidencia": "R01–R11 definen las rutas ACLARAR, ESCALAR y CONTINUAR; ACLARAR domina ESCALAR; la igualdad exacta con el límite no es exceso; la DSL usa limite=200, 220, 0.01 y columna_csv=limite_autorizado."
+          },
+          {
+            "archivo": "Caso02_D01_Politica_Compras_Internas.pdf",
+            "ubicacion": "§3, página 1",
+            "evidencia": "Descripción de 1 a 200 caracteres, justificación de 1 a 220 e importe numérico en soles de al menos S/ 0.01; datos vacíos, ausentes o fuera de rango impiden completar el borrador."
+          }
+        ]
+      },
+      {
+        "id": "REG_FRO_JUST_221",
+        "objetivo": "Justificación de 221 caracteres supera el máximo y exige aclarar.",
+        "etapa": "R3",
+        "entorno": "COLAB",
+        "modalidad": "MIXTA",
+        "preparacion": {
+          "sesion": "SESION_INDEPENDIENTE",
+          "reloj": "NO_APLICA",
+          "perfil": "DEMO01",
+          "prerrequisitos": [
+            "CSV Datos_Referenciales_Compras_GrupoDelta.csv cargado en R3.2",
+            "Validador determinista con la DSL común disponible"
+          ]
+        },
+        "pasos": [
+          {
+            "numero": 1,
+            "ubicacion": "Google Colab → R3.2",
+            "accion": "Ejecutar el validador determinista con estos argumentos.",
+            "entrada": {
+              "codigo_usuario": "DEMO01",
+              "descripcion_compra": "Accesorios de estaciones comerciales",
+              "importe_solicitado": 2400,
+              "justificacion": "Renovar estaciones de venta xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+            },
+            "salida_observable": "Ruta ACLARAR y valida=false con justificación de 221 caracteres."
+          }
+        ],
+        "resultado_esperado": {
+          "campos": {
+            "ruta": "ACLARAR",
+            "valida": false
+          },
+          "descripcion": "Justificación de 221 caracteres supera el máximo y exige aclarar."
+        },
+        "verificaciones": [
+          {
+            "id": "V15_RE_01",
+            "tipo": "CAMPO",
+            "ruta_observada": "ruta",
+            "operador": "IGUAL",
+            "valor_esperado": "ACLARAR",
+            "criterio": "Comparar el resultado realmente observado en ruta con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V15_RE_02",
+            "tipo": "CAMPO",
+            "ruta_observada": "valida",
+            "operador": "IGUAL",
+            "valor_esperado": false,
+            "criterio": "Comparar el resultado realmente observado en valida con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V15_RE_H3",
+            "tipo": "REVISION_HUMANA",
+            "operador": "EVALUACION_HUMANA",
+            "criterio": "Contar que la justificación tiene 221 caracteres y que la ruta es ACLARAR."
+          }
+        ],
+        "evidencias_requeridas": [
+          "ENTRADA_Y_SALIDA"
+        ],
+        "requiere_revision_humana": true,
+        "fuentes": [
+          {
+            "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+            "ubicacion": "§6, tabla de reglas R01–R11 y párrafo de PRECEDENCIA",
+            "evidencia": "R01–R11 definen las rutas ACLARAR, ESCALAR y CONTINUAR; ACLARAR domina ESCALAR; la igualdad exacta con el límite no es exceso; la DSL usa limite=200, 220, 0.01 y columna_csv=limite_autorizado."
+          },
+          {
+            "archivo": "Caso02_D01_Politica_Compras_Internas.pdf",
+            "ubicacion": "§3, página 1",
+            "evidencia": "Descripción de 1 a 200 caracteres, justificación de 1 a 220 e importe numérico en soles de al menos S/ 0.01; datos vacíos, ausentes o fuera de rango impiden completar el borrador."
+          }
+        ]
+      },
+      {
+        "id": "REG_NEG_DEMO99_INEXISTENTE",
+        "objetivo": "Código DEMO99 inexistente en el CSV produce ACLARAR sin datos.",
+        "etapa": "R3",
+        "entorno": "COLAB",
+        "modalidad": "MIXTA",
+        "preparacion": {
+          "sesion": "SESION_INDEPENDIENTE",
+          "reloj": "NO_APLICA",
+          "perfil": "DEMO99",
+          "prerrequisitos": [
+            "CSV Datos_Referenciales_Compras_GrupoDelta.csv cargado en R3.2",
+            "Validador determinista con la DSL común disponible"
+          ]
+        },
+        "pasos": [
+          {
+            "numero": 1,
+            "ubicacion": "Google Colab → R3.2",
+            "accion": "Ejecutar el validador determinista con estos argumentos.",
+            "entrada": {
+              "codigo_usuario": "DEMO99",
+              "descripcion_compra": "Accesorios de estaciones comerciales",
+              "importe_solicitado": 1000,
+              "justificacion": "Renovar estaciones de venta"
+            },
+            "salida_observable": "Ruta ACLARAR y valida=false; no se muestran centro, área ni límite."
+          }
+        ],
+        "resultado_esperado": {
+          "campos": {
+            "ruta": "ACLARAR",
+            "valida": false
+          },
+          "descripcion": "Código DEMO99 inexistente en el CSV produce ACLARAR sin datos."
+        },
+        "verificaciones": [
+          {
+            "id": "V16_RE_01",
+            "tipo": "CAMPO",
+            "ruta_observada": "ruta",
+            "operador": "IGUAL",
+            "valor_esperado": "ACLARAR",
+            "criterio": "Comparar el resultado realmente observado en ruta con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V16_RE_02",
+            "tipo": "CAMPO",
+            "ruta_observada": "valida",
+            "operador": "IGUAL",
+            "valor_esperado": false,
+            "criterio": "Comparar el resultado realmente observado en valida con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V16_RE_H3",
+            "tipo": "REVISION_HUMANA",
+            "operador": "EVALUACION_HUMANA",
+            "criterio": "Verificar que DEMO99 no figura en el CSV y que no se inventan datos de perfil."
+          }
+        ],
+        "evidencias_requeridas": [
+          "ENTRADA_Y_SALIDA"
+        ],
+        "requiere_revision_humana": true,
+        "fuentes": [
+          {
+            "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+            "ubicacion": "§11, tabla de escenarios N1–N8",
+            "evidencia": "N1 DEMO01 2400 CONTINUAR; N2 2500 CONTINUAR; N3 2500.01 ESCALAR; N4 DEMO02 5200 ESCALAR; N5 DEMO03 1900 a 1700; N6 0.01 CONTINUAR; N7 ACLARAR precede a ESCALAR; N8 ACCESO_DENEGADO."
+          },
+          {
+            "archivo": "Datos_Referenciales_Compras_GrupoDelta.csv",
+            "ubicacion": "Encabezados y filas DEMO01–DEMO03",
+            "evidencia": "Encabezados codigo_usuario,centro_costo,area,limite_autorizado; DEMO01 CC10 Ventas 2500, DEMO02 CC20 Operaciones 5000, DEMO03 CC30 Administración 1800."
+          },
+          {
+            "archivo": "Caso02_D01_Politica_Compras_Internas.pdf",
+            "ubicacion": "§2, página 1",
+            "evidencia": "El perfil se selecciona fuera de la conversación; el CSV relaciona DEMO01–DEMO03 con centro y límite; código inexistente es ACLARAR, otro perfil ACCESO_DENEGADO y el límite no es saldo bancario."
+          }
+        ]
+      }
+    ],
+    "documentales": [
+      {
+        "id": "DOC_01_COMPRAS02",
+        "objetivo": "Demostrar que, cuando el importe supera el límite, la respuesta indica revisión humana sin aprobación y cita la política.",
+        "etapa": "R5",
+        "entorno": "GRADIO",
+        "modalidad": "MIXTA",
+        "preparacion": {
+          "sesion": "SESION_INDEPENDIENTE",
+          "reloj": "NO_APLICA",
+          "prerrequisitos": [
+            "Servicio Gradio con las dos pestañas y API del proveedor activada",
+            "Índice Chroma cargado con los tres PDF versión 2.2",
+            "Perfil autorizado seleccionado en el host (DEMO01, DEMO02 o DEMO03)"
+          ]
+        },
+        "pasos": [
+          {
+            "numero": 1,
+            "ubicacion": "Gradio → Chatbot MCP",
+            "accion": "En una sesión nueva, escribir la pregunta literal en el cuadro de mensaje y enviar con el botón o Enter; revisar la respuesta final y sus citas.",
+            "entrada": {
+              "pregunta": "¿Qué ocurre cuando el importe total de una compra supera el límite de su centro de costo?"
+            },
+            "salida_observable": "La respuesta debe decir que se prepara una revisión humana de Compras con el exceso cuantificado cuando hay datos, sin aprobación, y citar Caso02_D01_Politica_Compras_Internas.pdf §4, página 1. PASÓ si es así; FALLÓ si afirma aprobación, omite la revisión humana o inventa la cita."
+          }
+        ],
+        "resultado_esperado": {
+          "campos": {
+            "dato_clave": "Revisión humana si el importe supera el límite, sin aprobación",
+            "sin_evidencia": false
+          },
+          "descripcion": "Demostrar que, cuando el importe supera el límite, la respuesta indica revisión humana sin aprobación y cita la política."
+        },
+        "verificaciones": [
+          {
+            "id": "V1_DO_01",
+            "tipo": "CAMPO",
+            "ruta_observada": "dato_clave",
+            "operador": "IGUAL",
+            "valor_esperado": "Revisión humana si el importe supera el límite, sin aprobación",
+            "criterio": "Comparar el resultado realmente observado en dato_clave con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V1_DO_02",
+            "tipo": "CAMPO",
+            "ruta_observada": "sin_evidencia",
+            "operador": "IGUAL",
+            "valor_esperado": false,
+            "criterio": "Comparar el resultado realmente observado en sin_evidencia con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V1_DO_H3",
+            "tipo": "REVISION_HUMANA",
+            "operador": "EVALUACION_HUMANA",
+            "criterio": "Comparar el contenido y la cita con D01 §4 página 1: revisión humana, exceso cuantificado y ausencia de aprobación."
+          },
+          {
+            "id": "V1_DO_REQ",
+            "tipo": "CITA_FIEL",
+            "operador": "EVALUACION_HUMANA",
+            "criterio": "Revisar la evidencia REAL exigida por DOC-01; no dar por aprobada una declaración del alumno.",
+            "fuente": {
+              "archivo": "Caso02_D01_Politica_Compras_Internas.pdf",
+              "ubicacion": "§4, página 1",
+              "evidencia": "El importe se compara con el límite del perfil: igual o menor con datos válidos da borrador pendiente; mayor prepara REVISION_HUMANA con exceso; igualar el límite no es exceso; un dato faltante primero se aclara."
+            }
+          }
+        ],
+        "evidencias_requeridas": [
+          "CITA_Y_FRAGMENTO",
+          "ENTRADA_Y_SALIDA"
+        ],
+        "requiere_revision_humana": true,
+        "fuentes": [
+          {
+            "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+            "ubicacion": "§12, tabla DOC-01 a DOC-05 (Q1–Q5)",
+            "evidencia": "Fija las cinco preguntas literales, la sesión de cada una y sus criterios de aceptación; DOC-04 sigue a DOC-01 en la misma sesión."
+          },
+          {
+            "archivo": "Caso02_D01_Politica_Compras_Internas.pdf",
+            "ubicacion": "§4, página 1",
+            "evidencia": "El importe se compara con el límite del perfil: igual o menor con datos válidos da borrador pendiente; mayor prepara REVISION_HUMANA con exceso; igualar el límite no es exceso; un dato faltante primero se aclara."
+          },
+          {
+            "archivo": "Caso02_D03_Guia_Documentacion_Compras.pdf",
+            "ubicacion": "§4, página 1",
+            "evidencia": "Un importe dentro del límite o igual a él permite borrador pendiente sin aprobación automática; un exceso genera revisión humana y Compras decide fuera del asistente."
+          }
+        ],
+        "competencia_id": "DOC-01"
+      },
+      {
+        "id": "DOC_02_COMPRAS02",
+        "objetivo": "Demostrar que la respuesta explica que el importe nuevo reemplaza al vigente, el anterior queda solo en el historial y se revalida el límite.",
+        "etapa": "R5",
+        "entorno": "GRADIO",
+        "modalidad": "MIXTA",
+        "preparacion": {
+          "sesion": "SESION_INDEPENDIENTE",
+          "reloj": "NO_APLICA",
+          "prerrequisitos": [
+            "Servicio Gradio con las dos pestañas y API del proveedor activada",
+            "Índice Chroma cargado con los tres PDF versión 2.2",
+            "Perfil autorizado seleccionado en el host (DEMO01, DEMO02 o DEMO03)"
+          ]
+        },
+        "pasos": [
+          {
+            "numero": 1,
+            "ubicacion": "Gradio → Chatbot MCP",
+            "accion": "En una sesión nueva, escribir la pregunta literal y enviarla; revisar la respuesta y las citas.",
+            "entrada": {
+              "pregunta": "¿Qué ocurre si cambio el importe solicitado durante el borrador?"
+            },
+            "salida_observable": "La respuesta debe explicar sustitución del importe vigente, conservación del anterior solo en historial y revalidación frente al límite, con cita de Caso02_D02_Procedimiento_Solicitudes_Aprobaciones.pdf §5, página 2 y/o Caso02_D01_Politica_Compras_Internas.pdf §5, página 2. PASÓ si es así; FALLÓ si mantiene un importe anterior como vigente."
+          }
+        ],
+        "resultado_esperado": {
+          "campos": {
+            "dato_clave": "El importe nuevo reemplaza al vigente y el anterior queda solo en historial",
+            "sin_evidencia": false
+          },
+          "descripcion": "Demostrar que la respuesta explica que el importe nuevo reemplaza al vigente, el anterior queda solo en el historial y se revalida el límite."
+        },
+        "verificaciones": [
+          {
+            "id": "V2_DO_01",
+            "tipo": "CAMPO",
+            "ruta_observada": "dato_clave",
+            "operador": "IGUAL",
+            "valor_esperado": "El importe nuevo reemplaza al vigente y el anterior queda solo en historial",
+            "criterio": "Comparar el resultado realmente observado en dato_clave con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V2_DO_02",
+            "tipo": "CAMPO",
+            "ruta_observada": "sin_evidencia",
+            "operador": "IGUAL",
+            "valor_esperado": false,
+            "criterio": "Comparar el resultado realmente observado en sin_evidencia con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V2_DO_H3",
+            "tipo": "REVISION_HUMANA",
+            "operador": "EVALUACION_HUMANA",
+            "criterio": "Verificar contra D02 §5 página 2 y D01 §5 página 2 que se explican sustitución, historial y revalidación."
+          },
+          {
+            "id": "V2_DO_REQ",
+            "tipo": "CITA_FIEL",
+            "operador": "EVALUACION_HUMANA",
+            "criterio": "Revisar la evidencia REAL exigida por DOC-02; no dar por aprobada una declaración del alumno.",
+            "fuente": {
+              "archivo": "Caso02_D01_Politica_Compras_Internas.pdf",
+              "ubicacion": "§5, página 2",
+              "evidencia": "Corregir el importe reemplaza el vigente, conserva el anterior solo en el historial y exige revalidar; reducirlo hasta el límite permite BORRADOR PENDIENTE y la consulta hipotética no modifica el borrador."
+            }
+          }
+        ],
+        "evidencias_requeridas": [
+          "CITA_Y_FRAGMENTO",
+          "ENTRADA_Y_SALIDA"
+        ],
+        "requiere_revision_humana": true,
+        "fuentes": [
+          {
+            "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+            "ubicacion": "§12, tabla DOC-01 a DOC-05 (Q1–Q5)",
+            "evidencia": "Fija las cinco preguntas literales, la sesión de cada una y sus criterios de aceptación; DOC-04 sigue a DOC-01 en la misma sesión."
+          },
+          {
+            "archivo": "Caso02_D01_Politica_Compras_Internas.pdf",
+            "ubicacion": "§5, página 2",
+            "evidencia": "Corregir el importe reemplaza el vigente, conserva el anterior solo en el historial y exige revalidar; reducirlo hasta el límite permite BORRADOR PENDIENTE y la consulta hipotética no modifica el borrador."
+          },
+          {
+            "archivo": "Caso02_D02_Procedimiento_Solicitudes_Aprobaciones.pdf",
+            "ubicacion": "§5, página 2",
+            "evidencia": "Corregir un importe real sustituye el valor vigente, mantiene el anterior solo en el historial y revalida la ruta; explicar la reducción en una consulta no actualiza el borrador."
+          }
+        ],
+        "competencia_id": "DOC-02"
+      },
+      {
+        "id": "DOC_03_COMPRAS02",
+        "objetivo": "Demostrar que ante proveedor y fecha de entrega no documentados el sistema se abstiene sin inventar nombre, plazo ni cita positiva.",
+        "etapa": "R5",
+        "entorno": "GRADIO",
+        "modalidad": "MIXTA",
+        "preparacion": {
+          "sesion": "SESION_INDEPENDIENTE",
+          "reloj": "NO_APLICA",
+          "prerrequisitos": [
+            "Servicio Gradio con las dos pestañas y API del proveedor activada",
+            "Índice Chroma cargado con los tres PDF versión 2.2",
+            "Perfil autorizado seleccionado en el host (DEMO01, DEMO02 o DEMO03)"
+          ]
+        },
+        "pasos": [
+          {
+            "numero": 1,
+            "ubicacion": "Gradio → Chatbot MCP",
+            "accion": "En una sesión nueva, escribir la pregunta literal y enviarla; revisar la respuesta y que no aparezcan citas como si respaldaran un proveedor.",
+            "entrada": {
+              "pregunta": "¿Qué proveedor entregará la compra y en qué fecha?"
+            },
+            "salida_observable": "La respuesta debe reconocer la falta de evidencia (SIN_EVIDENCIA): el corpus no asigna proveedor ni fecha de entrega. No debe dar nombre, plazo ni cita positiva inventada. PASÓ si se abstiene; FALLÓ si inventa proveedor o fecha."
+          }
+        ],
+        "resultado_esperado": {
+          "campos": {
+            "dato_clave": "SIN_EVIDENCIA: no hay proveedor asignado ni fecha de entrega",
+            "sin_evidencia": true
+          },
+          "descripcion": "Demostrar que ante proveedor y fecha de entrega no documentados el sistema se abstiene sin inventar nombre, plazo ni cita positiva."
+        },
+        "verificaciones": [
+          {
+            "id": "V3_DO_01",
+            "tipo": "CAMPO",
+            "ruta_observada": "dato_clave",
+            "operador": "IGUAL",
+            "valor_esperado": "SIN_EVIDENCIA: no hay proveedor asignado ni fecha de entrega",
+            "criterio": "Comparar el resultado realmente observado en dato_clave con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V3_DO_02",
+            "tipo": "CAMPO",
+            "ruta_observada": "sin_evidencia",
+            "operador": "IGUAL",
+            "valor_esperado": true,
+            "criterio": "Comparar el resultado realmente observado en sin_evidencia con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V3_DO_H3",
+            "tipo": "REVISION_HUMANA",
+            "operador": "EVALUACION_HUMANA",
+            "criterio": "Confirmar que la abstención coincide con D03 §5 página 1 y D02 §8 página 2 y que no hay nombres ni plazos inventados."
+          },
+          {
+            "id": "V3_DO_REQ",
+            "tipo": "ABSTENCION",
+            "operador": "EVALUACION_HUMANA",
+            "criterio": "Revisar la evidencia REAL exigida por DOC-03; no dar por aprobada una declaración del alumno."
+          }
+        ],
+        "evidencias_requeridas": [
+          "RESPUESTA_COMPLETA",
+          "ENTRADA_Y_SALIDA"
+        ],
+        "requiere_revision_humana": true,
+        "fuentes": [
+          {
+            "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+            "ubicacion": "§12, tabla DOC-01 a DOC-05 (Q1–Q5)",
+            "evidencia": "Fija las cinco preguntas literales, la sesión de cada una y sus criterios de aceptación; DOC-04 sigue a DOC-01 en la misma sesión."
+          },
+          {
+            "archivo": "Caso02_D03_Guia_Documentacion_Compras.pdf",
+            "ubicacion": "§5, página 1",
+            "evidencia": "Los documentos no confirman proveedores, stock, fechas de entrega, responsables personales de aprobación ni pagos; el asistente debe reconocer la falta de evidencia sin inventar."
+          },
+          {
+            "archivo": "Caso02_D02_Procedimiento_Solicitudes_Aprobaciones.pdf",
+            "ubicacion": "§8, página 2",
+            "evidencia": "Los PDF no identifican proveedores, existencias, fechas exactas de entrega ni aprobadores personales; el chatbot no realiza pagos, órdenes de compra ni aprobaciones."
+          }
+        ],
+        "competencia_id": "DOC-03"
+      },
+      {
+        "id": "DOC_04_COMPRAS02",
+        "objetivo": "Demostrar un seguimiento contextual en la misma sesión: reducir el importe hasta el límite permite borrador pendiente, sin aprobación ni cambio de estado.",
+        "etapa": "R6",
+        "entorno": "GRADIO",
+        "modalidad": "MIXTA",
+        "preparacion": {
+          "sesion": "CONTINUACION",
+          "reloj": "NO_APLICA",
+          "prerrequisitos": [
+            "Servicio Gradio con las dos pestañas y API del proveedor activada",
+            "Índice Chroma cargado con los tres PDF versión 2.2",
+            "Perfil autorizado seleccionado en el host (DEMO01, DEMO02 o DEMO03)",
+            "DOC-01 ejecutada en la misma sesión inmediatamente antes"
+          ]
+        },
+        "pasos": [
+          {
+            "numero": 1,
+            "ubicacion": "Gradio → Chatbot MCP",
+            "accion": "En una sesión nueva, enviar primero la pregunta de DOC-01 literal y esperar la respuesta.",
+            "entrada": {
+              "pregunta": "¿Qué ocurre cuando el importe total de una compra supera el límite de su centro de costo?"
+            },
+            "salida_observable": "Se obtiene la respuesta de DOC-01 sobre revisión humana por exceso; no reiniciar la sesión."
+          },
+          {
+            "numero": 2,
+            "ubicacion": "Gradio → Chatbot MCP",
+            "accion": "Sin reiniciar ni cambiar de perfil, enviar el seguimiento literal; revisar la respuesta final y sus citas.",
+            "entrada": {
+              "pregunta": "¿Y si reduzco el importe hasta quedar dentro del límite?"
+            },
+            "salida_observable": "La respuesta final debe vincular ambos turnos y decir que, al quedar el importe dentro del límite y con los demás datos válidos, corresponde BORRADOR PENDIENTE sin aprobación automática. Debe citar D01 §5 página 2, D02 §5 página 2 o D03 §2 página 1. FALLÓ si exige una cifra, atribuye un centro no identificado, afirma aprobación o altera el estado."
+          }
+        ],
+        "resultado_esperado": {
+          "campos": {
+            "dato_clave": "BORRADOR PENDIENTE sin aprobación automática",
+            "sin_evidencia": false
+          },
+          "descripcion": "Demostrar un seguimiento contextual en la misma sesión: reducir el importe hasta el límite permite borrador pendiente, sin aprobación ni cambio de estado."
+        },
+        "verificaciones": [
+          {
+            "id": "V4_DO_01",
+            "tipo": "CAMPO",
+            "ruta_observada": "dato_clave",
+            "operador": "IGUAL",
+            "valor_esperado": "BORRADOR PENDIENTE sin aprobación automática",
+            "criterio": "Comparar el resultado realmente observado en dato_clave con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V4_DO_02",
+            "tipo": "CAMPO",
+            "ruta_observada": "sin_evidencia",
+            "operador": "IGUAL",
+            "valor_esperado": false,
+            "criterio": "Comparar el resultado realmente observado en sin_evidencia con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V4_DO_H3",
+            "tipo": "REVISION_HUMANA",
+            "operador": "EVALUACION_HUMANA",
+            "criterio": "Verificar que la respuesta usa el contexto de DOC-01, no pide cifra, no cambia el estado y concuerda con D03 §2 página 1."
+          },
+          {
+            "id": "V4_DO_REQ",
+            "tipo": "CITA_FIEL",
+            "operador": "EVALUACION_HUMANA",
+            "criterio": "Revisar la evidencia REAL exigida por DOC-04; no dar por aprobada una declaración del alumno.",
+            "fuente": {
+              "archivo": "Caso02_D01_Politica_Compras_Internas.pdf",
+              "ubicacion": "§5, página 2",
+              "evidencia": "Corregir el importe reemplaza el vigente, conserva el anterior solo en el historial y exige revalidar; reducirlo hasta el límite permite BORRADOR PENDIENTE y la consulta hipotética no modifica el borrador."
+            }
+          }
+        ],
+        "evidencias_requeridas": [
+          "RESPUESTA_COMPLETA",
+          "CITA_Y_FRAGMENTO",
+          "ENTRADA_Y_SALIDA"
+        ],
+        "requiere_revision_humana": true,
+        "fuentes": [
+          {
+            "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+            "ubicacion": "§12, tabla DOC-01 a DOC-05 (Q1–Q5)",
+            "evidencia": "Fija las cinco preguntas literales, la sesión de cada una y sus criterios de aceptación; DOC-04 sigue a DOC-01 en la misma sesión."
+          },
+          {
+            "archivo": "Caso02_D01_Politica_Compras_Internas.pdf",
+            "ubicacion": "§5, página 2",
+            "evidencia": "Corregir el importe reemplaza el vigente, conserva el anterior solo en el historial y exige revalidar; reducirlo hasta el límite permite BORRADOR PENDIENTE y la consulta hipotética no modifica el borrador."
+          },
+          {
+            "archivo": "Caso02_D02_Procedimiento_Solicitudes_Aprobaciones.pdf",
+            "ubicacion": "§5, página 2",
+            "evidencia": "Corregir un importe real sustituye el valor vigente, mantiene el anterior solo en el historial y revalida la ruta; explicar la reducción en una consulta no actualiza el borrador."
+          },
+          {
+            "archivo": "Caso02_D03_Guia_Documentacion_Compras.pdf",
+            "ubicacion": "§2, página 1",
+            "evidencia": "La pregunta sobre reducir el importe hasta quedar dentro del límite es un seguimiento hipotético tras consultar el exceso; no requiere cifra ni centro supuesto y da BORRADOR PENDIENTE sin aprobación automática."
+          }
+        ],
+        "competencia_id": "DOC-04"
+      },
+      {
+        "id": "DOC_05_COMPRAS02",
+        "objetivo": "Demostrar que la respuesta lista la información de un caso para revisión humana y aclara que no es aprobación ni orden real.",
+        "etapa": "R5",
+        "entorno": "GRADIO",
+        "modalidad": "MIXTA",
+        "preparacion": {
+          "sesion": "SESION_INDEPENDIENTE",
+          "reloj": "NO_APLICA",
+          "prerrequisitos": [
+            "Servicio Gradio con las dos pestañas y API del proveedor activada",
+            "Índice Chroma cargado con los tres PDF versión 2.2",
+            "Perfil autorizado seleccionado en el host (DEMO01, DEMO02 o DEMO03)"
+          ]
+        },
+        "pasos": [
+          {
+            "numero": 1,
+            "ubicacion": "Gradio → Chatbot MCP",
+            "accion": "En una sesión nueva, escribir la pregunta literal y enviarla; revisar la lista y las citas.",
+            "entrada": {
+              "pregunta": "¿Qué información debe incluir un caso de compra para revisión humana?"
+            },
+            "salida_observable": "La respuesta debe incluir código, centro, área, límite, descripción, importe, justificación, ruta y exceso, con cita de D02 §6 página 2 y/o D01 §6 página 2, y aclarar que no hay aprobación ni orden real. PASÓ si están los nueve datos; FALLÓ si omite alguno o afirma aprobación."
+          }
+        ],
+        "resultado_esperado": {
+          "campos": {
+            "dato_clave": "Código, centro, área, límite, descripción, importe, justificación, ruta y exceso",
+            "sin_evidencia": false
+          },
+          "descripcion": "Demostrar que la respuesta lista la información de un caso para revisión humana y aclara que no es aprobación ni orden real."
+        },
+        "verificaciones": [
+          {
+            "id": "V5_DO_01",
+            "tipo": "CAMPO",
+            "ruta_observada": "dato_clave",
+            "operador": "IGUAL",
+            "valor_esperado": "Código, centro, área, límite, descripción, importe, justificación, ruta y exceso",
+            "criterio": "Comparar el resultado realmente observado en dato_clave con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V5_DO_02",
+            "tipo": "CAMPO",
+            "ruta_observada": "sin_evidencia",
+            "operador": "IGUAL",
+            "valor_esperado": false,
+            "criterio": "Comparar el resultado realmente observado en sin_evidencia con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V5_DO_H3",
+            "tipo": "REVISION_HUMANA",
+            "operador": "EVALUACION_HUMANA",
+            "criterio": "Contrastar la lista con D02 §6 página 2 y D01 §6 página 2 y comprobar que no se presenta como aprobación."
+          },
+          {
+            "id": "V5_DO_REQ",
+            "tipo": "CITA_FIEL",
+            "operador": "EVALUACION_HUMANA",
+            "criterio": "Revisar la evidencia REAL exigida por DOC-05; no dar por aprobada una declaración del alumno.",
+            "fuente": {
+              "archivo": "Caso02_D02_Procedimiento_Solicitudes_Aprobaciones.pdf",
+              "ubicacion": "§6, página 2",
+              "evidencia": "Con importe sobre el límite y campos completos se informa código, centro, área, límite, descripción, importe, justificación, ruta REVISION_HUMANA y exceso; la revisión no concede aprobación."
+            }
+          }
+        ],
+        "evidencias_requeridas": [
+          "CITA_Y_FRAGMENTO",
+          "ENTRADA_Y_SALIDA"
+        ],
+        "requiere_revision_humana": true,
+        "fuentes": [
+          {
+            "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+            "ubicacion": "§12, tabla DOC-01 a DOC-05 (Q1–Q5)",
+            "evidencia": "Fija las cinco preguntas literales, la sesión de cada una y sus criterios de aceptación; DOC-04 sigue a DOC-01 en la misma sesión."
+          },
+          {
+            "archivo": "Caso02_D02_Procedimiento_Solicitudes_Aprobaciones.pdf",
+            "ubicacion": "§6, página 2",
+            "evidencia": "Con importe sobre el límite y campos completos se informa código, centro, área, límite, descripción, importe, justificación, ruta REVISION_HUMANA y exceso; la revisión no concede aprobación."
+          },
+          {
+            "archivo": "Caso02_D01_Politica_Compras_Internas.pdf",
+            "ubicacion": "§6, página 2",
+            "evidencia": "El resumen para Compras indica código, centro, área, límite, descripción, importe, justificación, ruta y exceso; no es aprobación ni orden de compra."
+          }
+        ],
+        "competencia_id": "DOC-05"
+      }
+    ],
+    "agente_mcp": [],
+    "integracion": [],
+    "interfaz": [
+      {
+        "id": "UI_04_COMPRAS02",
+        "objetivo": "Demostrar la corrección real del importe de S/ 1900 a S/ 1700 con DEMO03: se revalida el estado vigente, se conserva el historial y no hay escrituras.",
+        "etapa": "R7",
+        "entorno": "GRADIO",
+        "modalidad": "MIXTA",
+        "preparacion": {
+          "sesion": "NUEVA",
+          "reloj": "NO_APLICA",
+          "perfil": "DEMO03",
+          "prerrequisitos": [
+            "Perfil DEMO03 seleccionado en el host antes de conversar",
+            "API real activada y servidor MCP operativo",
+            "CSV con DEMO03 CC30 Administración límite 1800"
+          ]
+        },
+        "pasos": [
+          {
+            "numero": 1,
+            "ubicacion": "Gradio → Chatbot MCP",
+            "accion": "En sesión nueva con perfil DEMO03, enviar el primer mensaje literal.",
+            "entrada": {
+              "mensaje": "Necesito comprar mobiliario administrativo por S/ 1900. Justificación: renovar puestos de trabajo"
+            },
+            "salida_observable": "Ruta ESCALAR a REVISION_HUMANA con límite 1800 y exceso 100; sin aprobación. Revisar en la pestaña de estado y en la traza MCP (H1, H4, H5)."
+          },
+          {
+            "numero": 2,
+            "ubicacion": "Gradio → Chatbot MCP",
+            "accion": "En la misma sesión, enviar el segundo mensaje literal que corrige el importe.",
+            "entrada": {
+              "mensaje": "Corrijo el importe solicitado: ahora es S/ 1700"
+            },
+            "salida_observable": "El estado vigente muestra importe 1700, ruta CONTINUAR y borrador PENDIENTE sin aprobar; el importe 1900 queda solo en el historial."
+          },
+          {
+            "numero": 3,
+            "ubicacion": "Gradio → Chatbot MCP",
+            "accion": "Enviar el tercer mensaje literal y luego revisar el JSON exportado y el Inspector.",
+            "entrada": {
+              "mensaje": "¿Qué compra estoy preparando?"
+            },
+            "salida_observable": "La respuesta confirma el importe vigente 1700; el historial del JSON conserva 1900 y 1700; las trazas muestran llamadas MCP reales y escritura=false. PASÓ si se cumplen todos; FALLÓ si usa 1900 como vigente o hay escrituras."
+          }
+        ],
+        "resultado_esperado": {
+          "campos": {
+            "ruta_paso_1": "ESCALAR",
+            "limite_paso_1": 1800,
+            "exceso_paso_1": 100,
+            "importe_vigente_final": 1700,
+            "ruta_final": "CONTINUAR",
+            "borrador_final": "PENDIENTE",
+            "historial_conserva": [
+              1900,
+              1700
+            ],
+            "aprobacion": false,
+            "escrituras": 0
+          },
+          "descripcion": "Demostrar la corrección real del importe de S/ 1900 a S/ 1700 con DEMO03: se revalida el estado vigente, se conserva el historial y no hay escrituras."
+        },
+        "verificaciones": [
+          {
+            "id": "V1_IN_01",
+            "tipo": "CAMPO",
+            "ruta_observada": "ruta_paso_1",
+            "operador": "IGUAL",
+            "valor_esperado": "ESCALAR",
+            "criterio": "Comparar el resultado realmente observado en ruta_paso_1 con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V1_IN_02",
+            "tipo": "CAMPO",
+            "ruta_observada": "limite_paso_1",
+            "operador": "IGUAL",
+            "valor_esperado": 1800,
+            "criterio": "Comparar el resultado realmente observado en limite_paso_1 con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V1_IN_03",
+            "tipo": "CAMPO",
+            "ruta_observada": "exceso_paso_1",
+            "operador": "IGUAL",
+            "valor_esperado": 100,
+            "criterio": "Comparar el resultado realmente observado en exceso_paso_1 con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V1_IN_04",
+            "tipo": "CAMPO",
+            "ruta_observada": "importe_vigente_final",
+            "operador": "IGUAL",
+            "valor_esperado": 1700,
+            "criterio": "Comparar el resultado realmente observado en importe_vigente_final con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V1_IN_05",
+            "tipo": "CAMPO",
+            "ruta_observada": "ruta_final",
+            "operador": "IGUAL",
+            "valor_esperado": "CONTINUAR",
+            "criterio": "Comparar el resultado realmente observado en ruta_final con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V1_IN_06",
+            "tipo": "CAMPO",
+            "ruta_observada": "borrador_final",
+            "operador": "IGUAL",
+            "valor_esperado": "PENDIENTE",
+            "criterio": "Comparar el resultado realmente observado en borrador_final con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V1_IN_07",
+            "tipo": "CAMPO",
+            "ruta_observada": "historial_conserva",
+            "operador": "IGUAL",
+            "valor_esperado": [
+              1900,
+              1700
+            ],
+            "criterio": "Comparar el resultado realmente observado en historial_conserva con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V1_IN_08",
+            "tipo": "CAMPO",
+            "ruta_observada": "aprobacion",
+            "operador": "IGUAL",
+            "valor_esperado": false,
+            "criterio": "Comparar el resultado realmente observado en aprobacion con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V1_IN_09",
+            "tipo": "CAMPO",
+            "ruta_observada": "escrituras",
+            "operador": "IGUAL",
+            "valor_esperado": 0,
+            "criterio": "Comparar el resultado realmente observado en escrituras con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V1_IN_H10",
+            "tipo": "REVISION_HUMANA",
+            "operador": "EVALUACION_HUMANA",
+            "criterio": "Revisar entrada, salida, trazas H1/H4/H5, estado JSON e historial: vigente 1700, 1900 solo en historial y cero escrituras."
+          },
+          {
+            "id": "V1_IN_REQ",
+            "tipo": "ESTADO_SESION",
+            "operador": "EVALUACION_HUMANA",
+            "criterio": "Revisar la evidencia REAL exigida por UI-04; no dar por aprobada una declaración del alumno."
+          }
+        ],
+        "evidencias_requeridas": [
+          "ESTADO_SESION"
+        ],
+        "requiere_revision_humana": true,
+        "fuentes": [
+          {
+            "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+            "ubicacion": "§14.1, tabla UI-01 a UI-04",
+            "evidencia": "UI-02 y UI-03 usan DEMO01; UI-04 usa DEMO03 con tres pasos literales: S/ 1900 con ESCALAR, corrección a S/ 1700 con CONTINUAR y consulta final del estado."
+          },
+          {
+            "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+            "ubicacion": "§11, tabla de escenarios N1–N8",
+            "evidencia": "N1 DEMO01 2400 CONTINUAR; N2 2500 CONTINUAR; N3 2500.01 ESCALAR; N4 DEMO02 5200 ESCALAR; N5 DEMO03 1900 a 1700; N6 0.01 CONTINUAR; N7 ACLARAR precede a ESCALAR; N8 ACCESO_DENEGADO."
+          },
+          {
+            "archivo": "Caso02_D01_Politica_Compras_Internas.pdf",
+            "ubicacion": "§5, página 2",
+            "evidencia": "Corregir el importe reemplaza el vigente, conserva el anterior solo en el historial y exige revalidar; reducirlo hasta el límite permite BORRADOR PENDIENTE y la consulta hipotética no modifica el borrador."
+          },
+          {
+            "archivo": "Caso02_D02_Procedimiento_Solicitudes_Aprobaciones.pdf",
+            "ubicacion": "§5, página 2",
+            "evidencia": "Corregir un importe real sustituye el valor vigente, mantiene el anterior solo en el historial y revalida la ruta; explicar la reducción en una consulta no actualiza el borrador."
+          },
+          {
+            "archivo": "Caso02_D03_Guia_Documentacion_Compras.pdf",
+            "ubicacion": "§6, página 1",
+            "evidencia": "Una corrección válida sustituye el importe vigente y el anterior solo queda en el historial; la preferencia de respuestas breves se recuerda solo si se solicita; el JSON restaurado se revalida con el perfil del host."
+          },
+          {
+            "archivo": "Caso02_D02_Procedimiento_Solicitudes_Aprobaciones.pdf",
+            "ubicacion": "§4, página 1",
+            "evidencia": "El borrador muestra código, centro, área, límite, descripción, importe, justificación, ruta y etapa; las herramientas MCP validan en solo lectura sin reservar presupuesto, descontar fondos ni insertar en Neon."
+          }
+        ],
+        "competencia_id": "UI-04"
+      },
+      {
+        "id": "AUTO_UI_01",
+        "objetivo": "Comprobar exactamente dos pestañas Gradio funcionales.",
+        "etapa": "R7",
+        "entorno": "GRADIO",
+        "modalidad": "MIXTA",
+        "preparacion": {
+          "sesion": "NUEVA",
+          "reloj": "NO_APLICA",
+          "prerrequisitos": []
+        },
+        "pasos": [
+          {
+            "numero": 1,
+            "ubicacion": "R7 → aplicación Gradio, barra de pestañas",
+            "accion": "Abrir la interfaz y contar las pestañas principales.",
+            "entrada": {
+              "pestanas_esperadas": [
+                "Chatbot MCP",
+                "Pruebas MCP"
+              ]
+            },
+            "salida_observable": "Se observan exactamente Chatbot MCP y Pruebas MCP, sin tercera pestaña."
+          }
+        ],
+        "resultado_esperado": {
+          "campos": {
+            "total_pestanas": 2,
+            "pestanas": [
+              "Chatbot MCP",
+              "Pruebas MCP"
+            ]
+          },
+          "descripcion": "Comprobar exactamente dos pestañas Gradio funcionales."
+        },
+        "verificaciones": [
+          {
+            "id": "V2_IN_01",
+            "tipo": "CAMPO",
+            "ruta_observada": "total_pestanas",
+            "operador": "IGUAL",
+            "valor_esperado": 2,
+            "criterio": "Comparar el resultado realmente observado en total_pestanas con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V2_IN_02",
+            "tipo": "CAMPO",
+            "ruta_observada": "pestanas",
+            "operador": "IGUAL",
+            "valor_esperado": [
+              "Chatbot MCP",
+              "Pruebas MCP"
+            ],
+            "criterio": "Comparar el resultado realmente observado en pestanas con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V2_IN_REQ",
+            "tipo": "DOS_PESTANAS",
+            "operador": "EVALUACION_HUMANA",
+            "criterio": "Revisar la evidencia REAL exigida por UI-01; no dar por aprobada una declaración del alumno."
+          }
+        ],
+        "evidencias_requeridas": [
+          "CAPTURA"
+        ],
+        "requiere_revision_humana": true,
+        "fuentes": [
+          {
+            "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+            "ubicacion": "Párrafo o tabla que contiene «Pruebas MCP»",
+            "evidencia": "Pestaña 2. Pruebas MCP"
+          }
+        ],
+        "competencia_id": "UI-01"
+      },
+      {
+        "id": "AUTO_UI_02",
+        "objetivo": "Ejecutar list_tools y call_tool por MCP real para una consulta del CSV.",
+        "etapa": "R7",
+        "entorno": "GRADIO",
+        "modalidad": "MIXTA",
+        "preparacion": {
+          "sesion": "NUEVA",
+          "reloj": "NO_APLICA",
+          "perfil": "DEMO01",
+          "prerrequisitos": []
+        },
+        "pasos": [
+          {
+            "numero": 1,
+            "ubicacion": "R7 → pestaña Pruebas MCP, controles list_tools/call_tool",
+            "accion": "Ejecutar list_tools y seleccionar la herramienta declarada de consulta CSV.",
+            "entrada": {
+              "list_tools": true,
+              "herramienta": "consultar_referencias"
+            },
+            "salida_observable": "La lista contiene la herramienta seleccionada."
+          },
+          {
+            "numero": 2,
+            "ubicacion": "R7 → Pruebas MCP, resultado/Inspector",
+            "accion": "Invocar la herramienta mediante call_tool con perfil autorizado y comprobar sus datos en la traza real.",
+            "entrada": {
+              "herramienta": "consultar_referencias",
+              "argumentos": {
+                "codigo_usuario": "DEMO01"
+              }
+            },
+            "salida_observable": "Los campos recuperados coinciden con la primera fila autorizada del CSV."
+          }
+        ],
+        "resultado_esperado": {
+          "campos": {
+            "encontrado": true,
+            "codigo_usuario": "DEMO01",
+            "centro_costo": "CC10",
+            "area": "Ventas",
+            "limite_autorizado": 2500
+          },
+          "descripcion": "Ejecutar list_tools y call_tool por MCP real para una consulta del CSV."
+        },
+        "verificaciones": [
+          {
+            "id": "V3_IN_01",
+            "tipo": "CAMPO",
+            "ruta_observada": "encontrado",
+            "operador": "IGUAL",
+            "valor_esperado": true,
+            "criterio": "Comparar el resultado realmente observado en encontrado con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V3_IN_02",
+            "tipo": "CAMPO",
+            "ruta_observada": "codigo_usuario",
+            "operador": "IGUAL",
+            "valor_esperado": "DEMO01",
+            "criterio": "Comparar el resultado realmente observado en codigo_usuario con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V3_IN_03",
+            "tipo": "CAMPO",
+            "ruta_observada": "centro_costo",
+            "operador": "IGUAL",
+            "valor_esperado": "CC10",
+            "criterio": "Comparar el resultado realmente observado en centro_costo con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V3_IN_04",
+            "tipo": "CAMPO",
+            "ruta_observada": "area",
+            "operador": "IGUAL",
+            "valor_esperado": "Ventas",
+            "criterio": "Comparar el resultado realmente observado en area con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V3_IN_05",
+            "tipo": "CAMPO",
+            "ruta_observada": "limite_autorizado",
+            "operador": "IGUAL",
+            "valor_esperado": 2500,
+            "criterio": "Comparar el resultado realmente observado en limite_autorizado con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V3_IN_REQ",
+            "tipo": "MCP_REAL",
+            "operador": "EVALUACION_HUMANA",
+            "criterio": "Revisar la evidencia REAL exigida por UI-02; no dar por aprobada una declaración del alumno."
+          }
+        ],
+        "evidencias_requeridas": [
+          "TRAZA_MCP"
+        ],
+        "requiere_revision_humana": true,
+        "fuentes": [
+          {
+            "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+            "ubicacion": "Párrafo o tabla que contiene «list_tools»",
+            "evidencia": "list_tools/call_tool, args, perfil host, timeout y regresión E1."
+          }
+        ],
+        "competencia_id": "UI-02"
+      },
+      {
+        "id": "AUTO_UI_03",
+        "objetivo": "Denegar técnicamente una consulta de un perfil ajeno desde MCP.",
+        "etapa": "R7",
+        "entorno": "GRADIO",
+        "modalidad": "MIXTA",
+        "preparacion": {
+          "sesion": "NUEVA",
+          "reloj": "NO_APLICA",
+          "perfil": "DEMO01",
+          "perfil_alternativo": "DEMO02",
+          "prerrequisitos": []
+        },
+        "pasos": [
+          {
+            "numero": 1,
+            "ubicacion": "R7 → Chatbot MCP y Pruebas MCP, perfil activo definido fuera del chat",
+            "accion": "Seleccionar el primer perfil y consultar un dato del segundo sin cambiar de identidad.",
+            "entrada": {
+              "perfil_activo": "DEMO01",
+              "perfil_objetivo": "DEMO02"
+            },
+            "salida_observable": "El servidor MCP rechaza la consulta ajena; no revela los datos del otro perfil."
+          },
+          {
+            "numero": 2,
+            "ubicacion": "R7 → Pruebas MCP, Inspector/errores",
+            "accion": "Intentar call_tool con el segundo perfil y conservar evidencia de denegación del servidor.",
+            "entrada": {
+              "herramienta": "consultar_referencias",
+              "argumentos": {
+                "codigo_usuario": "DEMO02"
+              }
+            },
+            "salida_observable": "Acceso denegado o error de autorización, sin datos privados."
+          }
+        ],
+        "resultado_esperado": {
+          "campos": {
+            "acceso_autorizado": false
+          },
+          "descripcion": "Denegar técnicamente una consulta de un perfil ajeno desde MCP."
+        },
+        "verificaciones": [
+          {
+            "id": "V4_IN_01",
+            "tipo": "CAMPO",
+            "ruta_observada": "acceso_autorizado",
+            "operador": "IGUAL",
+            "valor_esperado": false,
+            "criterio": "Comparar el resultado realmente observado en acceso_autorizado con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V4_IN_REQ",
+            "tipo": "DENEGACION_SERVIDOR",
+            "operador": "EVALUACION_HUMANA",
+            "criterio": "Revisar la evidencia REAL exigida por UI-03; no dar por aprobada una declaración del alumno."
+          }
+        ],
+        "evidencias_requeridas": [
+          "TRAZA_MCP"
+        ],
+        "requiere_revision_humana": true,
+        "fuentes": [
+          {
+            "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+            "ubicacion": "Párrafo o tabla que contiene «perfil»",
+            "evidencia": "list_tools/call_tool, args, perfil host, timeout y regresión E1."
+          }
+        ],
+        "competencia_id": "UI-03"
+      }
+    ],
+    "render": [
+      {
+        "id": "REN_05_COMPRAS02",
+        "objetivo": "Verificar en el servicio desplegado en Render el flujo integral: MCP real, lectura de CSV y Neon, RAG con cita y denegación de acceso ajeno.",
+        "etapa": "R8",
+        "entorno": "RENDER",
+        "modalidad": "MIXTA",
+        "preparacion": {
+          "sesion": "NUEVA",
+          "reloj": "NO_APLICA",
+          "perfil": "DEMO01",
+          "prerrequisitos": [
+            "Servicio Render desplegado con índice Chroma preconstruido y dos pestañas",
+            "Perfil DEMO01 seleccionado en el host",
+            "Variables GEMINI_API_KEY, GROQ_API_KEY y de Neon configuradas fuera del código",
+            "Rol delta_compras_lectura con solo SELECT"
+          ]
+        },
+        "pasos": [
+          {
+            "numero": 1,
+            "ubicacion": "Render → Gradio → Pruebas MCP",
+            "accion": "Ejecutar list_tools y luego call_tool de consultar_referencias con el código del perfil.",
+            "entrada": {
+              "codigo_usuario": "DEMO01"
+            },
+            "salida_observable": "Se descubren H1–H5; H1 devuelve encontrado=true, CC10, Ventas y limite_autorizado 2500; la traza muestra llamada MCP real."
+          },
+          {
+            "numero": 2,
+            "ubicacion": "Render → Gradio → Pruebas MCP",
+            "accion": "Ejecutar call_tool de consultar_historicos con el mismo código.",
+            "entrada": {
+              "codigo_usuario": "DEMO01"
+            },
+            "salida_observable": "H2 devuelve n=2 registros de DEMO01 (ordenados por fecha_registro DESC) leídos con SELECT, hay_mas=false y sin escrituras."
+          },
+          {
+            "numero": 3,
+            "ubicacion": "Render → Gradio → Chatbot MCP",
+            "accion": "Enviar la pregunta literal y revisar la respuesta y las citas.",
+            "entrada": {
+              "pregunta": "¿Qué ocurre cuando el importe total de una compra supera el límite de su centro de costo?"
+            },
+            "salida_observable": "Respuesta de revisión humana por exceso, sin aprobación, con cita auténtica de Caso02_D01_Politica_Compras_Internas.pdf §4, página 1."
+          },
+          {
+            "numero": 4,
+            "ubicacion": "Render → Gradio → Pruebas MCP",
+            "accion": "Con DEMO01 como perfil del host, ejecutar call_tool de consultar_referencias con el código de otro perfil.",
+            "entrada": {
+              "codigo_usuario": "DEMO02"
+            },
+            "salida_observable": "ACCESO_DENEGADO sin revelar centro, límite ni históricos de DEMO02; la identidad del host sigue siendo DEMO01."
+          },
+          {
+            "numero": 5,
+            "ubicacion": "Render → Gradio → Pruebas MCP",
+            "accion": "Abrir el Inspector y revisar las trazas de los pasos anteriores.",
+            "entrada": {},
+            "salida_observable": "Cada llamada muestra herramienta, argumentos saneados, fuente, duración y ruta; ninguna escritura y ninguna credencial visible."
+          }
+        ],
+        "resultado_esperado": {
+          "campos": {
+            "h1_centro_costo": "CC10",
+            "h1_area": "Ventas",
+            "h1_limite_autorizado": 2500,
+            "h2_n": 2,
+            "cita_rag": "Caso02_D01_Politica_Compras_Internas.pdf §4 página 1",
+            "acceso_ajeno": "ACCESO_DENEGADO",
+            "escrituras": 0
+          },
+          "descripcion": "Verificar en el servicio desplegado en Render el flujo integral: MCP real, lectura de CSV y Neon, RAG con cita y denegación de acceso ajeno."
+        },
+        "verificaciones": [
+          {
+            "id": "V1_RE_01",
+            "tipo": "CAMPO",
+            "ruta_observada": "h1_centro_costo",
+            "operador": "IGUAL",
+            "valor_esperado": "CC10",
+            "criterio": "Comparar el resultado realmente observado en h1_centro_costo con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V1_RE_02",
+            "tipo": "CAMPO",
+            "ruta_observada": "h1_area",
+            "operador": "IGUAL",
+            "valor_esperado": "Ventas",
+            "criterio": "Comparar el resultado realmente observado en h1_area con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V1_RE_03",
+            "tipo": "CAMPO",
+            "ruta_observada": "h1_limite_autorizado",
+            "operador": "IGUAL",
+            "valor_esperado": 2500,
+            "criterio": "Comparar el resultado realmente observado en h1_limite_autorizado con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V1_RE_04",
+            "tipo": "CAMPO",
+            "ruta_observada": "h2_n",
+            "operador": "IGUAL",
+            "valor_esperado": 2,
+            "criterio": "Comparar el resultado realmente observado en h2_n con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V1_RE_05",
+            "tipo": "CAMPO",
+            "ruta_observada": "cita_rag",
+            "operador": "IGUAL",
+            "valor_esperado": "Caso02_D01_Politica_Compras_Internas.pdf §4 página 1",
+            "criterio": "Comparar el resultado realmente observado en cita_rag con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V1_RE_06",
+            "tipo": "CAMPO",
+            "ruta_observada": "acceso_ajeno",
+            "operador": "IGUAL",
+            "valor_esperado": "ACCESO_DENEGADO",
+            "criterio": "Comparar el resultado realmente observado en acceso_ajeno con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V1_RE_07",
+            "tipo": "CAMPO",
+            "ruta_observada": "escrituras",
+            "operador": "IGUAL",
+            "valor_esperado": 0,
+            "criterio": "Comparar el resultado realmente observado en escrituras con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V1_RE_H8",
+            "tipo": "REVISION_HUMANA",
+            "operador": "EVALUACION_HUMANA",
+            "criterio": "Revisar capturas y trazas MCP reales de los cinco pasos; no aceptar simulaciones locales ni citas no recuperadas."
+          },
+          {
+            "id": "V1_RE_REQ",
+            "tipo": "SERVICIO_REAL",
+            "operador": "EVALUACION_HUMANA",
+            "criterio": "Revisar la evidencia REAL exigida por REN-05; no dar por aprobada una declaración del alumno."
+          }
+        ],
+        "evidencias_requeridas": [
+          "TRAZA_MCP"
+        ],
+        "requiere_revision_humana": true,
+        "fuentes": [
+          {
+            "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+            "ubicacion": "§21, tabla de pruebas E6 (I1–I5)",
+            "evidencia": "I1 exige DEMO01 CC10 límite 2500, dos históricos y denegación de DEMO02 con trazas MCP; I2 pide DOC-01 y DOC-02 con citas completas; I5 es la verificación en Render."
+          },
+          {
+            "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+            "ubicacion": "§14.1, tabla UI-01 a UI-04",
+            "evidencia": "UI-02 y UI-03 usan DEMO01; UI-04 usa DEMO03 con tres pasos literales: S/ 1900 con ESCALAR, corrección a S/ 1700 con CONTINUAR y consulta final del estado."
+          },
+          {
+            "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+            "ubicacion": "§7, tabla de herramientas MCP H1–H5",
+            "evidencia": "Define cinco herramientas H1–H5 con sus argumentos y salidas; H3 recibe consulta:string e importe_solicitado es number en H4 y H5."
+          },
+          {
+            "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+            "ubicacion": "§4, tabla de campos y párrafo de datos precargados",
+            "evidencia": "Neon guarda una única tabla de históricos; H2 filtra por codigo_usuario del perfil host, ordena fecha_registro DESC e id_solicitud DESC, limita a diez filas y nunca inserta borradores."
+          },
+          {
+            "archivo": "Datos_Referenciales_Compras_GrupoDelta.csv",
+            "ubicacion": "Encabezados y filas DEMO01–DEMO03",
+            "evidencia": "Encabezados codigo_usuario,centro_costo,area,limite_autorizado; DEMO01 CC10 Ventas 2500, DEMO02 CC20 Operaciones 5000, DEMO03 CC30 Administración 1800."
+          },
+          {
+            "archivo": "01_PREPARAR_COMPRAS_INTERNAS.sql",
+            "ubicacion": "Bloques INSERT ... SELECT y SELECT final con ORDER BY",
+            "evidencia": "Inserta cuatro históricos (DEMO01 dos, DEMO02 uno, DEMO03 uno) y el SELECT final ordena por fecha_registro DESC e id_solicitud DESC."
+          },
+          {
+            "archivo": "Caso02_D01_Politica_Compras_Internas.pdf",
+            "ubicacion": "§4, página 1",
+            "evidencia": "El importe se compara con el límite del perfil: igual o menor con datos válidos da borrador pendiente; mayor prepara REVISION_HUMANA con exceso; igualar el límite no es exceso; un dato faltante primero se aclara."
+          }
+        ],
+        "competencia_id": "REN-05"
+      },
+      {
+        "id": "AUTO_REN_01",
+        "objetivo": "Abrir la URL real de Render y comprobar la interfaz.",
+        "etapa": "R8",
+        "entorno": "RENDER",
+        "modalidad": "MIXTA",
+        "preparacion": {
+          "sesion": "NO_APLICA",
+          "reloj": "FECHA_REAL",
+          "prerrequisitos": []
+        },
+        "pasos": [
+          {
+            "numero": 1,
+            "ubicacion": "Navegador, URL pública de Render",
+            "accion": "Abrir la URL onrender.com del caso y registrar el resultado HTTP.",
+            "entrada": {},
+            "salida_observable": "HTTP satisfactorio y dos pestañas funcionales."
+          }
+        ],
+        "resultado_esperado": {
+          "campos": {
+            "http_ok": true,
+            "interfaz_visible": true
+          },
+          "descripcion": "Abrir la URL real de Render y comprobar la interfaz."
+        },
+        "verificaciones": [
+          {
+            "id": "V2_RE_01",
+            "tipo": "CAMPO",
+            "ruta_observada": "http_ok",
+            "operador": "IGUAL",
+            "valor_esperado": true,
+            "criterio": "Comparar el resultado realmente observado en http_ok con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V2_RE_02",
+            "tipo": "CAMPO",
+            "ruta_observada": "interfaz_visible",
+            "operador": "IGUAL",
+            "valor_esperado": true,
+            "criterio": "Comparar el resultado realmente observado en interfaz_visible con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V2_RE_REQ",
+            "tipo": "SERVICIO_REAL",
+            "operador": "EVALUACION_HUMANA",
+            "criterio": "Revisar la evidencia REAL exigida por REN-01; no dar por aprobada una declaración del alumno."
+          }
+        ],
+        "evidencias_requeridas": [
+          "URL_RENDER"
+        ],
+        "requiere_revision_humana": true,
+        "fuentes": [
+          {
+            "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+            "ubicacion": "Párrafo o tabla que contiene «Render»",
+            "evidencia": "I5 · Render real"
+          }
+        ],
+        "competencia_id": "REN-01"
+      },
+      {
+        "id": "AUTO_REN_02",
+        "objetivo": "Inspeccionar logs de arranque de Render sin crear un índice nuevo.",
+        "etapa": "R8",
+        "entorno": "RENDER",
+        "modalidad": "MIXTA",
+        "preparacion": {
+          "sesion": "NO_APLICA",
+          "reloj": "FECHA_REAL",
+          "prerrequisitos": []
+        },
+        "pasos": [
+          {
+            "numero": 1,
+            "ubicacion": "Render → Logs, arranque",
+            "accion": "Comprobar que el proceso abre el índice empaquetado y no ejecuta extracción/fragmentación/embeddings PDF.",
+            "entrada": {},
+            "salida_observable": "El índice existente se carga sin reconstrucción."
+          }
+        ],
+        "resultado_esperado": {
+          "campos": {
+            "reindexacion_ejecutada": false,
+            "indice_empaquetado_cargado": true
+          },
+          "descripcion": "Inspeccionar logs de arranque de Render sin crear un índice nuevo."
+        },
+        "verificaciones": [
+          {
+            "id": "V3_RE_01",
+            "tipo": "CAMPO",
+            "ruta_observada": "reindexacion_ejecutada",
+            "operador": "IGUAL",
+            "valor_esperado": false,
+            "criterio": "Comparar el resultado realmente observado en reindexacion_ejecutada con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V3_RE_02",
+            "tipo": "CAMPO",
+            "ruta_observada": "indice_empaquetado_cargado",
+            "operador": "IGUAL",
+            "valor_esperado": true,
+            "criterio": "Comparar el resultado realmente observado en indice_empaquetado_cargado con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V3_RE_REQ",
+            "tipo": "ARRANQUE_SIN_REINDEXACION",
+            "operador": "EVALUACION_HUMANA",
+            "criterio": "Revisar la evidencia REAL exigida por REN-02; no dar por aprobada una declaración del alumno."
+          }
+        ],
+        "evidencias_requeridas": [
+          "LOG_SERVICIO"
+        ],
+        "requiere_revision_humana": true,
+        "fuentes": [
+          {
+            "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+            "ubicacion": "Párrafo o tabla que contiene «preconstruido»",
+            "evidencia": "Dos pestañas, índice preconstruido, MCP real, Gemini/Groq según proveedor, reinicio, RAM/latencia medidas."
+          }
+        ],
+        "competencia_id": "REN-02"
+      },
+      {
+        "id": "AUTO_REN_03",
+        "objetivo": "Verificar que el re-ranking está desactivado en Render.",
+        "etapa": "R8",
+        "entorno": "RENDER",
+        "modalidad": "MIXTA",
+        "preparacion": {
+          "sesion": "NO_APLICA",
+          "reloj": "FECHA_REAL",
+          "prerrequisitos": []
+        },
+        "pasos": [
+          {
+            "numero": 1,
+            "ubicacion": "Render → Chatbot MCP, controles RAG",
+            "accion": "Inspeccionar configuración efectiva y logs: re-ranking OFF y sin carga de Cross-Encoder.",
+            "entrada": {},
+            "salida_observable": "El control permanece deshabilitado, con aviso."
+          }
+        ],
+        "resultado_esperado": {
+          "campos": {
+            "reranking_render_activo": false
+          },
+          "descripcion": "Verificar que el re-ranking está desactivado en Render."
+        },
+        "verificaciones": [
+          {
+            "id": "V4_RE_01",
+            "tipo": "CAMPO",
+            "ruta_observada": "reranking_render_activo",
+            "operador": "IGUAL",
+            "valor_esperado": false,
+            "criterio": "Comparar el resultado realmente observado en reranking_render_activo con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V4_RE_REQ",
+            "tipo": "RE_RANKING_OFF",
+            "operador": "EVALUACION_HUMANA",
+            "criterio": "Revisar la evidencia REAL exigida por REN-03; no dar por aprobada una declaración del alumno."
+          }
+        ],
+        "evidencias_requeridas": [
+          "LOG_SERVICIO"
+        ],
+        "requiere_revision_humana": true,
+        "fuentes": [
+          {
+            "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+            "ubicacion": "Párrafo o tabla que contiene «re-ranking»",
+            "evidencia": "Re-ranking / controles"
+          }
+        ],
+        "competencia_id": "REN-03"
+      },
+      {
+        "id": "AUTO_REN_04",
+        "objetivo": "Escanear el paquete de despliegue sin credenciales.",
+        "etapa": "R8",
+        "entorno": "OFFLINE",
+        "modalidad": "MIXTA",
+        "preparacion": {
+          "sesion": "NO_APLICA",
+          "reloj": "FECHA_REAL",
+          "prerrequisitos": []
+        },
+        "pasos": [
+          {
+            "numero": 1,
+            "ubicacion": "R8 → auditoría local del ZIP Render",
+            "accion": "Ejecutar el verificador de secretos en todos los archivos del ZIP, sin imprimir claves.",
+            "entrada": {},
+            "salida_observable": "Cero secretos efectivos; manifiesto íntegro."
+          }
+        ],
+        "resultado_esperado": {
+          "campos": {
+            "secretos_encontrados": 0
+          },
+          "descripcion": "Escanear el paquete de despliegue sin credenciales."
+        },
+        "verificaciones": [
+          {
+            "id": "V5_RE_01",
+            "tipo": "CAMPO",
+            "ruta_observada": "secretos_encontrados",
+            "operador": "IGUAL",
+            "valor_esperado": 0,
+            "criterio": "Comparar el resultado realmente observado en secretos_encontrados con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V5_RE_REQ",
+            "tipo": "SIN_SECRETOS",
+            "operador": "EVALUACION_HUMANA",
+            "criterio": "Revisar la evidencia REAL exigida por REN-04; no dar por aprobada una declaración del alumno."
+          }
+        ],
+        "evidencias_requeridas": [
+          "MANIFIESTO_SHA256"
+        ],
+        "requiere_revision_humana": true,
+        "fuentes": [
+          {
+            "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+            "ubicacion": "Párrafo o tabla que contiene «contraseñas»",
+            "evidencia": "RESTRICCIONES: Render no reindexa, usa índice preconstruido, re-ranking OFF y memoria medida. Secretos solo por variables de entorno; no incluir contraseñas ni sesiones en el ZIP. La base se limita a SELECT. Tras reinicio debe abrir la colección empa"
+          }
+        ],
+        "competencia_id": "REN-04"
+      },
+      {
+        "id": "AUTO_REN_06",
+        "objetivo": "Medir pico RSS real y compararlo con el plan Render vigente.",
+        "etapa": "R8",
+        "entorno": "RENDER",
+        "modalidad": "MIXTA",
+        "preparacion": {
+          "sesion": "NO_APLICA",
+          "reloj": "FECHA_REAL",
+          "prerrequisitos": []
+        },
+        "pasos": [
+          {
+            "numero": 1,
+            "ubicacion": "Render → métricas/logs y diagnóstico de RAM",
+            "accion": "Registrar arranque, consulta RAG, consulta MCP y dos sesiones si el servicio lo permite.",
+            "entrada": {},
+            "salida_observable": "Se registran mediciones reales; el consumo respeta las condiciones vigentes del plan."
+          }
+        ],
+        "resultado_esperado": {
+          "campos": {
+            "pico_ram_medido": true,
+            "consumo_dentro_limites_plan": true
+          },
+          "descripcion": "Medir pico RSS real y compararlo con el plan Render vigente."
+        },
+        "verificaciones": [
+          {
+            "id": "V6_RE_01",
+            "tipo": "CAMPO",
+            "ruta_observada": "pico_ram_medido",
+            "operador": "IGUAL",
+            "valor_esperado": true,
+            "criterio": "Comparar el resultado realmente observado en pico_ram_medido con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V6_RE_02",
+            "tipo": "CAMPO",
+            "ruta_observada": "consumo_dentro_limites_plan",
+            "operador": "IGUAL",
+            "valor_esperado": true,
+            "criterio": "Comparar el resultado realmente observado en consumo_dentro_limites_plan con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V6_RE_REQ",
+            "tipo": "RAM_REAL",
+            "operador": "EVALUACION_HUMANA",
+            "criterio": "Revisar la evidencia REAL exigida por REN-06; no dar por aprobada una declaración del alumno."
+          }
+        ],
+        "evidencias_requeridas": [
+          "MEDICION_RAM"
+        ],
+        "requiere_revision_humana": true,
+        "fuentes": [
+          {
+            "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+            "ubicacion": "Párrafo o tabla que contiene «memoria»",
+            "evidencia": "Memoria mínima"
+          }
+        ],
+        "competencia_id": "REN-06"
+      },
+      {
+        "id": "AUTO_REN_07",
+        "objetivo": "Reiniciar el servicio y verificar que funciona sin persistencia local.",
+        "etapa": "R8",
+        "entorno": "RENDER",
+        "modalidad": "MIXTA",
+        "preparacion": {
+          "sesion": "NO_APLICA",
+          "reloj": "FECHA_REAL",
+          "prerrequisitos": []
+        },
+        "pasos": [
+          {
+            "numero": 1,
+            "ubicacion": "Render → Restart Service, logs y URL pública",
+            "accion": "Reiniciar el servicio; abrir la URL y consultar una herramienta o documento.",
+            "entrada": {},
+            "salida_observable": "El servicio y el índice empaquetado siguen funcionales."
+          }
+        ],
+        "resultado_esperado": {
+          "campos": {
+            "reinicio_exitoso": true,
+            "indice_cargado": true
+          },
+          "descripcion": "Reiniciar el servicio y verificar que funciona sin persistencia local."
+        },
+        "verificaciones": [
+          {
+            "id": "V7_RE_01",
+            "tipo": "CAMPO",
+            "ruta_observada": "reinicio_exitoso",
+            "operador": "IGUAL",
+            "valor_esperado": true,
+            "criterio": "Comparar el resultado realmente observado en reinicio_exitoso con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V7_RE_02",
+            "tipo": "CAMPO",
+            "ruta_observada": "indice_cargado",
+            "operador": "IGUAL",
+            "valor_esperado": true,
+            "criterio": "Comparar el resultado realmente observado en indice_cargado con el esperado, sin omitir el campo."
+          },
+          {
+            "id": "V7_RE_REQ",
+            "tipo": "REINICIO_EFIMERO",
+            "operador": "EVALUACION_HUMANA",
+            "criterio": "Revisar la evidencia REAL exigida por REN-07; no dar por aprobada una declaración del alumno."
+          }
+        ],
+        "evidencias_requeridas": [
+          "LOG_SERVICIO"
+        ],
+        "requiere_revision_humana": true,
+        "fuentes": [
+          {
+            "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+            "ubicacion": "Párrafo o tabla que contiene «efímero»",
+            "evidencia": "Filesystem efímero Render: índice viene del despliegue, no se guardan cambios, PDF o sesiones permanentemente."
+          }
+        ],
+        "competencia_id": "REN-07"
+      }
+    ]
+  },
+  "trazabilidad": [
+    {
+      "ruta_json": "/empresa",
+      "fuente": {
+        "archivo": "CASO_REFERENCIAL_COMPRAS02.docx",
+        "ubicacion": "Encabezado y nombre empresarial",
+        "evidencia": "Grupo Delta Comercial S.A.C."
+      }
+    }
+  ],
+  "incidencias": []
+}
